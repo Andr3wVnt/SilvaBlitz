@@ -1,0 +1,329 @@
+{
+ "meta": {
+  "zile": 26,
+  "avize": 567679
+ },
+ "volum_max_mc": {
+  "atelaj": 5.0,
+  "auto": 75
+ },
+ "noapte": {
+  "ora_start": 0,
+  "ora_end": 5,
+  "min_avize_operator": 10
+ },
+ "serie_vehicul": {
+  "pauza_max_min": 10,
+  "grav": {
+   "min_avize": 8,
+   "durata_max_min": 15
+  },
+  "mediu": {
+   "min_avize": 6,
+   "min_avize_pe_min": 0.4
+  },
+  "un_singur_operator": true
+ },
+ "coduri_duplicate": {
+  "AV-0052760": [
+   {
+    "zi": "2026-08-05",
+    "data_emitere": "2026-08-05T09:17:30",
+    "vehicul_id": "VEH-034542",
+    "operator_id": "OP-03697",
+    "provenienta_id": "DEP-07380",
+    "mijloc": "auto",
+    "volum_mc": 5.0
+   },
+   {
+    "zi": "2026-08-12",
+    "data_emitere": "2026-08-12T12:46:55",
+    "vehicul_id": "VEH-066420",
+    "operator_id": "OP-07935",
+    "provenienta_id": "APV-013948",
+    "mijloc": "auto",
+    "volum_mc": 2.23074
+   }
+  ],
+  "AV-0054779": [
+   {
+    "zi": "2026-06-17",
+    "data_emitere": "2026-06-17T08:02:20",
+    "vehicul_id": "VEH-071093",
+    "operator_id": "OP-08453",
+    "provenienta_id": "DEP-07274",
+    "mijloc": "auto",
+    "volum_mc": 2.00825
+   },
+   {
+    "zi": "2026-06-24",
+    "data_emitere": "2026-06-24T08:12:40",
+    "vehicul_id": "VEH-000674",
+    "operator_id": "OP-05440",
+    "provenienta_id": "DEP-05663",
+    "mijloc": "auto",
+    "volum_mc": 0.262656
+   }
+  ],
+  "AV-0061408": [
+   {
+    "zi": "2026-05-06",
+    "data_emitere": "2026-05-06T12:18:06",
+    "vehicul_id": "VEH-038762",
+    "operator_id": "OP-02821",
+    "provenienta_id": "APV-049007",
+    "mijloc": "auto",
+    "volum_mc": 9.08711
+   },
+   {
+    "zi": "2026-07-29",
+    "data_emitere": "2026-07-29T18:52:53",
+    "vehicul_id": "VEH-071996",
+    "operator_id": "OP-09700",
+    "provenienta_id": "DEP-01580",
+    "mijloc": "auto",
+    "volum_mc": 4.004208
+   }
+  ],
+  "AV-0069379": [
+   {
+    "zi": "2026-05-13",
+    "data_emitere": "2026-05-13T07:08:08",
+    "vehicul_id": "VEH-063591",
+    "operator_id": "OP-04461",
+    "provenienta_id": "APV-010329",
+    "mijloc": "auto",
+    "volum_mc": 13.7526
+   },
+   {
+    "zi": "2026-08-26",
+    "data_emitere": "2026-08-26T18:50:51",
+    "vehicul_id": "VEH-009549",
+    "operator_id": "OP-03464",
+    "provenienta_id": "DEP-02290",
+    "mijloc": "auto",
+    "volum_mc": 2.475
+   }
+  ],
+  "AV-0099572": [
+   {
+    "zi": "2026-06-10",
+    "data_emitere": "2026-06-10T14:06:00",
+    "vehicul_id": "VEH-095942",
+    "operator_id": "OP-01783",
+    "provenienta_id": "APV-007004",
+    "mijloc": "auto",
+    "volum_mc": 10.95168
+   },
+   {
+    "zi": "2026-07-08",
+    "data_emitere": "2026-07-08T17:09:37",
+    "vehicul_id": "VEH-026965",
+    "operator_id": "OP-05565",
+    "provenienta_id": "APV-043066",
+    "mijloc": "auto",
+    "volum_mc": 2.2134
+   }
+  ],
+  "AV-0105176": [
+   {
+    "zi": "2026-06-03",
+    "data_emitere": "2026-06-03T13:51:40",
+    "vehicul_id": "VEH-024754",
+    "operator_id": "OP-07935",
+    "provenienta_id": "APV-010970",
+    "mijloc": "auto",
+    "volum_mc": 4.1677
+   },
+   {
+    "zi": "2026-08-12",
+    "data_emitere": "2026-08-12T12:27:15",
+    "vehicul_id": "VEH-095813",
+    "operator_id": "OP-04850",
+    "provenienta_id": "APV-040516",
+    "mijloc": "auto",
+    "volum_mc": 2.67995
+   }
+  ],
+  "AV-0133934": [
+   {
+    "zi": "2026-05-06",
+    "data_emitere": "2026-05-06T15:54:37",
+    "vehicul_id": "VEH-036621",
+    "operator_id": "OP-08258",
+    "provenienta_id": "DEP-06963",
+    "mijloc": "auto",
+    "volum_mc": 7.288
+   },
+   {
+    "zi": "2026-08-26",
+    "data_emitere": "2026-08-26T19:29:53",
+    "vehicul_id": "VEH-038033",
+    "operator_id": "OP-07131",
+    "provenienta_id": "APV-046305",
+    "mijloc": "auto",
+    "volum_mc": 5.586834
+   }
+  ],
+  "AV-0160414": [
+   {
+    "zi": "2026-09-09",
+    "data_emitere": "2026-09-09T08:39:21",
+    "vehicul_id": "VEH-012112",
+    "operator_id": "OP-05147",
+    "provenienta_id": "DEP-05252",
+    "mijloc": "auto",
+    "volum_mc": 2.5792
+   },
+   {
+    "zi": "2026-10-21",
+    "data_emitere": "2026-10-21T10:13:24",
+    "vehicul_id": "VEH-020110",
+    "operator_id": "OP-05306",
+    "provenienta_id": "APV-031216",
+    "mijloc": "auto",
+    "volum_mc": 3.6828
+   }
+  ],
+  "AV-0183227": [
+   {
+    "zi": "2026-07-22",
+    "data_emitere": "2026-07-22T08:09:28",
+    "vehicul_id": "VEH-055907",
+    "operator_id": "OP-09988",
+    "provenienta_id": "DEP-01063",
+    "mijloc": "auto",
+    "volum_mc": 0.52
+   },
+   {
+    "zi": "2026-08-26",
+    "data_emitere": "2026-08-26T11:41:31",
+    "vehicul_id": "VEH-050265",
+    "operator_id": "OP-01889",
+    "provenienta_id": "DEP-05187",
+    "mijloc": "auto",
+    "volum_mc": 0.1536
+   }
+  ],
+  "AV-0191407": [
+   {
+    "zi": "2026-07-15",
+    "data_emitere": "2026-07-15T12:32:10",
+    "vehicul_id": "VEH-001579",
+    "operator_id": "OP-02333",
+    "provenienta_id": "DEP-02883",
+    "mijloc": "auto",
+    "volum_mc": 0.10368
+   },
+   {
+    "zi": "2026-10-14",
+    "data_emitere": "2026-10-14T10:28:40",
+    "vehicul_id": "VEH-052843",
+    "operator_id": "OP-09908",
+    "provenienta_id": "DEP-05546",
+    "mijloc": "auto",
+    "volum_mc": 2.75
+   }
+  ],
+  "AV-0295041": [
+   {
+    "zi": "2026-08-19",
+    "data_emitere": "2026-08-19T08:08:42",
+    "vehicul_id": "VEH-080926",
+    "operator_id": "OP-08960",
+    "provenienta_id": "APV-041529",
+    "mijloc": "auto",
+    "volum_mc": 2.64
+   },
+   {
+    "zi": "2026-10-28",
+    "data_emitere": "2026-10-28T12:30:49",
+    "vehicul_id": "VEH-004340",
+    "operator_id": "OP-05382",
+    "provenienta_id": "DEP-06369",
+    "mijloc": "auto",
+    "volum_mc": 1.8
+   }
+  ],
+  "AV-0346534": [
+   {
+    "zi": "2026-05-06",
+    "data_emitere": "2026-05-06T11:20:07",
+    "vehicul_id": "VEH-094775",
+    "operator_id": "OP-01932",
+    "provenienta_id": "DEP-00743",
+    "mijloc": "auto",
+    "volum_mc": 6.2
+   },
+   {
+    "zi": "2026-08-19",
+    "data_emitere": "2026-08-19T06:08:06",
+    "vehicul_id": "VEH-050497",
+    "operator_id": "OP-09103",
+    "provenienta_id": "DEP-05728",
+    "mijloc": "auto",
+    "volum_mc": 25.0
+   }
+  ],
+  "AV-0355365": [
+   {
+    "zi": "2026-07-01",
+    "data_emitere": "2026-07-01T08:56:38",
+    "vehicul_id": "VEH-039941",
+    "operator_id": "OP-05366",
+    "provenienta_id": "APV-013038",
+    "mijloc": "atelaj",
+    "volum_mc": 0.999936
+   },
+   {
+    "zi": "2026-07-29",
+    "data_emitere": "2026-07-29T06:43:00",
+    "vehicul_id": "VEH-083485",
+    "operator_id": "OP-00640",
+    "provenienta_id": "APV-003806",
+    "mijloc": "auto",
+    "volum_mc": 15.17639
+   }
+  ],
+  "AV-0376361": [
+   {
+    "zi": "2026-05-13",
+    "data_emitere": "2026-05-13T14:42:13",
+    "vehicul_id": "VEH-058885",
+    "operator_id": "OP-06280",
+    "provenienta_id": "DEP-02622",
+    "mijloc": "auto",
+    "volum_mc": 2.119932
+   },
+   {
+    "zi": "2026-07-29",
+    "data_emitere": "2026-07-29T17:05:00",
+    "vehicul_id": "VEH-042398",
+    "operator_id": "OP-03691",
+    "provenienta_id": "DEP-08422",
+    "mijloc": "auto",
+    "volum_mc": 9.4981
+   }
+  ],
+  "AV-0390045": [
+   {
+    "zi": "2026-08-05",
+    "data_emitere": "2026-08-05T09:52:28",
+    "vehicul_id": "VEH-031962",
+    "operator_id": "OP-05959",
+    "provenienta_id": "DEP-01980",
+    "mijloc": "auto",
+    "volum_mc": 1.52067
+   },
+   {
+    "zi": "2026-10-07",
+    "data_emitere": "2026-10-07T16:04:58",
+    "vehicul_id": "VEH-055476",
+    "operator_id": "OP-05822",
+    "provenienta_id": "APV-002593",
+    "mijloc": "auto",
+    "volum_mc": 2.4996
+   }
+  ]
+ }
+}
