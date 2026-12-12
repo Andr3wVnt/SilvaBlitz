@@ -8,6 +8,8 @@ SilvaBlitz este un proiect de monitorizare a transporturilor de lemn. Scopul să
 
 ## Structura proiectului
 
+- `index.html`, `css/style.css` și `js/main.js` formează interfața. Deschideți pagina printr-un server HTTP static pornit din rădăcina proiectului.
+- `js/frontend/` afișează indicatori, grafice, alerte și istoricul din selecția curentă. Interfața folosește date demonstrative. Harta prezintă România fără poziții individuale ale avizelor.
 - `js/backend/` conține cele patru detectoare, motorul de analiză și calculul riscului.
 - [Contractul Backend](docs/backend-contract.md) descrie datele de intrare, pragurile și dovezile fiecărei semnalări.
 - `tests/backend/` conține testele rulate cu `npm test`. Pentru măsurători pe date sintetice, rulați `node benchmarks/backend.js` din rădăcina proiectului.
