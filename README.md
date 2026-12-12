@@ -22,6 +22,7 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volum
 │   ├── frequency.test.js
 │   ├── module.test.js
 │   ├── night.test.js
+│   ├── risk.test.js
 │   └── volume.test.js
 └── package.json
 ```
@@ -71,9 +72,15 @@ Grupăm avizele într-un `Map` după vehicul și data serii. Un `Set` numără c
 
 `analizeazaAvize(avize, configuratie = {})` aplică cele patru reguli tuturor zilelor selectate împreună. Returnează lista anomaliilor, avizele suspecte în ordinea inițială și statisticile pe tip de anomalie. Gruparea după `recordId` păstrează separat înregistrările cu același cod de aviz. [Contractul motorului](docs/backend-contract.md#motorul-de-analiză) descrie configurația și rezultatul.
 
+### Scorul de risc (II.8)
+
+`calculeazaRisc(avizeSuspecte)` ordonează avizele după prioritatea verificării, de la scorul cel mai mare la cel mai mic. Ponderile sunt provizorii și configurabile. Fiecare tip contribuie o singură dată pe înregistrare, cu 40 de puncte pentru `DUPLICATE`, 35 pentru `FREQUENCY`, 30 pentru `VOLUME` și 15 pentru `NIGHT`.
+
+Scorul este limitat la 100 și nu reprezintă o probabilitate de fraudă. [Contractul scorului](docs/backend-contract.md#scorul-de-risc) descrie nivelurile și contribuțiile pe tip.
+
 ## Testare
 
-Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile, motorul de analiză și cele patru reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
+Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile, motorul de analiză, scorul de risc și cele patru reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
 
 După refactorizare, pentru 25.000 și 100.000 de avize, am măsurat 7,45 ms și 31,37 ms la duplicate, respectiv 3,74 ms și 22,87 ms la volume. Timpii sunt medianele a 30 de rulări locale după 6 rulări de încălzire, fără generarea datelor. Am alternat ordinea celor două versiuni la fiecare comparație.
 
@@ -82,7 +89,7 @@ Am folosit date sintetice cu două înregistrări pe cod pentru duplicate, respe
 ## Ce urmează
 
 - **I.6** — Explorarea API-ului.
-- **II.8–II.10** — Calculul și explicarea riscului, istoricul, statisticile și testarea backendului.
+- **II.9–II.10** — Istoricul, statisticile și testarea backendului.
 - **III** — Integrarea datelor, a modelului ML și a interfeței, explicarea separată a contribuțiilor la scorul hibrid, optimizare și teste finale.
 - **IV** — Reunirea ramurilor, publicarea pe GitHub Pages, documentația tehnică, pregătirea întrebărilor juriului și demonstrația finală.
 

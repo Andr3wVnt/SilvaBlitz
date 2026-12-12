@@ -69,6 +69,28 @@ Lista `anomalii` reunește rezultatele în ordinea DUPLICATE, VOLUME, FREQUENCY,
 
 `totalInregistrari` este lungimea intrării, `totalSuspecte` este lungimea listei de avize suspecte, iar `totalAnomalii` este lungimea listei complete de anomalii. Fiecare contor din `anomaliiPeTip` numără semnalările de acel tip, inclusiv fiecare apariție a unui cod repetat. Pentru intrare goală ambele liste sunt goale și toate contoarele sunt zero.
 
+## Scorul de risc
+
+`js/backend/risk.js` exportă `calculeazaRisc(avizeSuspecte, configuratie = {})`. Funcția primește lista motorului de analiză și întoarce o listă nouă de obiecte `{ aviz, anomalii, scor, nivelRisc, punctePeTip }`, în ordine descrescătoare după scor. La egalitate păstrează ordinea inițială. Păstrează referințele la aviz și la lista completă de anomalii, inclusiv explicațiile și dovezile. Nu modifică intrările.
+
+Ponderile implicite sunt provizorii. Putem înlocui individual valorile din `{ DUPLICATE: 40, FREQUENCY: 35, VOLUME: 30, NIGHT: 15 }`. Fiecare pondere trebuie să fie un număr finit și nenegativ, altfel funcția aruncă `RangeError`.
+
+```js
+const { avizeSuspecte } = analizeazaAvize(avize);
+const rezultate = calculeazaRisc(avizeSuspecte, { NIGHT: 10 });
+```
+
+`punctePeTip` conține contribuția fiecărui tip prezent o singură dată, înainte de plafonare. De exemplu, cu ponderile implicite, două semnalări de duplicat și una de volum dau `{ DUPLICATE: 40, VOLUME: 30 }`, un scor de 70 și nivelul `HIGH`.
+
+| Scor | `nivelRisc` |
+| --- | --- |
+| 0 | NONE |
+| Peste 0 și sub 40 | LOW |
+| De la 40 până sub 70 | MEDIUM |
+| De la 70 la 100 inclusiv | HIGH |
+
+Limităm suma la 100. Scorul ajută la prioritizarea verificărilor și nu reprezintă o probabilitate de fraudă.
+
 ## Configurație și dovezi pentru `VOLUME`
 
 `detecteazaVolume(avize, { multiplicatorIQR: 1.5, esantionMinim: 20 })` ilustrează valorile implicite. Multiplicatorul trebuie să fie finit și nenegativ, iar minimul provizoriu de observații valide pe categorie trebuie să fie un întreg pozitiv. O valoare invalidă produce `RangeError`.
