@@ -1,41 +1,59 @@
+// Ignoram identificatorii goi, dar pastram textul original pentru comparatii.
 function identificatorValid(valoare) {
   return typeof valoare === 'string' && valoare.trim() !== '';
 }
 
+// Semnalam fiecare aviz al carui cod apare de cel putin doua ori.
 export function detecteazaDuplicate(avize) {
-  const grupuri = new Map();
+  // Grupam dupa codul exact, indiferent de ziua transportului.
+  const avizePeCod = new Map();
   for (const aviz of avize) {
-    if (!identificatorValid(aviz?.permitId) || !identificatorValid(aviz.recordId)) continue;
+    if (aviz === null || aviz === undefined) {
+      continue;
+    }
+    if (!identificatorValid(aviz.permitId) || !identificatorValid(aviz.recordId)) {
+      continue;
+    }
 
-    const cod = aviz.permitId;
-    if (!grupuri.has(cod)) grupuri.set(cod, []);
-    grupuri.get(cod).push(aviz);
+    const codAviz = aviz.permitId;
+    if (!avizePeCod.has(codAviz)) {
+      avizePeCod.set(codAviz, []);
+    }
+    avizePeCod.get(codAviz).push(aviz);
   }
 
   const anomalii = [];
-  for (const [cod, grup] of grupuri) {
-    if (grup.length < 2) continue;
-
-    const vehicule = new Set();
-    const operatori = new Set();
-    for (const aviz of grup) {
-      if (identificatorValid(aviz.vehicleId)) vehicule.add(aviz.vehicleId);
-      if (identificatorValid(aviz.operatorId)) operatori.add(aviz.operatorId);
+  for (const [codAviz, avizeCuAcelasiCod] of avizePeCod) {
+    const numarAparitii = avizeCuAcelasiCod.length;
+    if (numarAparitii < 2) {
+      continue;
     }
 
-    const dovezi = {
-      occurrenceCount: grup.length,
-      distinctVehicleCount: vehicule.size,
-      distinctOperatorCount: operatori.size,
-    };
-    const explicatie = `Codul ${cod} apare în ${grup.length} înregistrări.`;
-    for (const aviz of grup) {
+    // Un Set numara fiecare identificator valid o singura data pe cod.
+    const vehiculeDistincte = new Set();
+    const operatoriDistincti = new Set();
+    for (const aviz of avizeCuAcelasiCod) {
+      if (identificatorValid(aviz.vehicleId)) {
+        vehiculeDistincte.add(aviz.vehicleId);
+      }
+      if (identificatorValid(aviz.operatorId)) {
+        operatoriDistincti.add(aviz.operatorId);
+      }
+    }
+
+    // Includem aceleasi statistici in fiecare anomalie, inclusiv la prima aparitie.
+    const explicatie = `Codul ${codAviz} apare în ${numarAparitii} înregistrări.`;
+    for (const aviz of avizeCuAcelasiCod) {
       anomalii.push({
         recordId: aviz.recordId,
-        permitId: cod,
+        permitId: codAviz,
         type: 'DUPLICATE',
         explanation: explicatie,
-        evidence: { ...dovezi },
+        evidence: {
+          occurrenceCount: numarAparitii,
+          distinctVehicleCount: vehiculeDistincte.size,
+          distinctOperatorCount: operatoriDistincti.size,
+        },
       });
     }
   }

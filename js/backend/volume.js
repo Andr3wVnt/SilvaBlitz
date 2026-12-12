@@ -1,15 +1,27 @@
+// Respingem textele goale sau formate doar din spatii.
 function textValid(valoare) {
   return typeof valoare === 'string' && valoare.trim() !== '';
 }
 
-// Interpolăm liniar între vecinii poziției (n - 1) * p, cu indici de la zero.
-function percentila(volume, p) {
-  const pozitie = (volume.length - 1) * p;
-  const indice = Math.floor(pozitie);
-  const stanga = volume[indice];
-  return stanga + (pozitie - indice) * (volume[Math.ceil(pozitie)] - stanga);
+// Calculam percentila pentru o proportie intre 0 si 1, pe volume deja sortate.
+function percentila(volumeSortate, proportie) {
+  const numarVolume = volumeSortate.length;
+  const ultimulIndice = numarVolume - 1;
+  const pozitie = ultimulIndice * proportie;
+  const indiceStanga = Math.floor(pozitie);
+  const indiceDreapta = Math.ceil(pozitie);
+
+  // Partea fractionara arata cat avansam de la valoarea din stanga spre cea din dreapta.
+  // La o pozitie intreaga, cei doi indici coincid.
+  const parteFractionara = pozitie - indiceStanga;
+  const volumStanga = volumeSortate[indiceStanga];
+  const volumDreapta = volumeSortate[indiceDreapta];
+  const diferenta = volumDreapta - volumStanga;
+  const crestere = parteFractionara * diferenta;
+  return volumStanga + crestere;
 }
 
+// Semnalam volumele care depasesc pragul calculat pentru tipul lor de transport.
 export function detecteazaVolume(avize, configuratie = {}) {
   const { multiplicatorIQR = 1.5, esantionMinim = 20 } = configuratie;
   if (!Number.isFinite(multiplicatorIQR) || multiplicatorIQR < 0) {
@@ -19,41 +31,71 @@ export function detecteazaVolume(avize, configuratie = {}) {
     throw new RangeError('esantionMinim trebuie să fie un întreg pozitiv.');
   }
 
-  const grupuri = new Map();
+  // Grupam avizele valide pentru a compara transporturi de acelasi tip.
+  const avizePeCategorii = new Map();
   for (const aviz of avize) {
-    if (!textValid(aviz?.recordId) || !textValid(aviz.permitId)) continue;
-    const categorie = aviz.transportType;
-    if (!textValid(categorie) || !Number.isFinite(aviz.volume) || aviz.volume < 0) continue;
+    if (aviz === null || aviz === undefined) {
+      continue;
+    }
+    if (!textValid(aviz.recordId) || !textValid(aviz.permitId)) {
+      continue;
+    }
 
-    if (!grupuri.has(categorie)) grupuri.set(categorie, []);
-    grupuri.get(categorie).push(aviz);
+    const tipTransport = aviz.transportType;
+    if (!textValid(tipTransport) || !Number.isFinite(aviz.volume) || aviz.volume < 0) {
+      continue;
+    }
+
+    if (!avizePeCategorii.has(tipTransport)) {
+      avizePeCategorii.set(tipTransport, []);
+    }
+    avizePeCategorii.get(tipTransport).push(aviz);
   }
 
   const anomalii = [];
-  for (const [categorie, grup] of grupuri) {
-    if (grup.length < esantionMinim) continue;
+  for (const [tipTransport, avizeCategorie] of avizePeCategorii) {
+    const numarVolume = avizeCategorie.length;
+    if (numarVolume < esantionMinim) {
+      continue;
+    }
 
-    const volume = grup.map(aviz => aviz.volume).sort((a, b) => a - b);
-    const q1 = percentila(volume, 0.25);
-    const q3 = percentila(volume, 0.75);
-    const iqr = q3 - q1;
-    // Fără dispersie între quartile, evităm semnalarea oricărei mici creșteri.
-    if (iqr === 0) continue;
+    // Sortam separat valorile numerice pentru a pastra ordinea avizelor.
+    const volumeSortate = [];
+    for (const aviz of avizeCategorie) {
+      volumeSortate.push(aviz.volume);
+    }
+    volumeSortate.sort((primulVolum, alDoileaVolum) => primulVolum - alDoileaVolum);
 
-    const prag = q3 + multiplicatorIQR * iqr;
-    for (const aviz of grup) {
-      if (aviz.volume <= prag) continue;
+    // Intervalul dintre quartile acopera jumatatea centrala a valorilor.
+    const quartilaInferioara = percentila(volumeSortate, 0.25);
+    const quartilaSuperioara = percentila(volumeSortate, 0.75);
+    const intervalInterquartil = quartilaSuperioara - quartilaInferioara;
+    if (intervalInterquartil === 0) {
+      // Cand quartilele coincid, chiar si o crestere mica ar declansa o alerta.
+      continue;
+    }
+
+    const marja = multiplicatorIQR * intervalInterquartil;
+    const pragVolum = quartilaSuperioara + marja;
+
+    // Generam o anomalie doar pentru depasiri stricte ale pragului categoriei.
+    for (const aviz of avizeCategorie) {
+      if (aviz.volume <= pragVolum) {
+        continue;
+      }
       anomalii.push({
         recordId: aviz.recordId,
         permitId: aviz.permitId,
         type: 'VOLUME',
-        explanation: `Volumul de ${aviz.volume} m³ depășește pragul statistic estimat de ${prag} m³ pentru categoria ${categorie}.`,
+        explanation: `Volumul de ${aviz.volume} m³ depășește pragul statistic estimat de ${pragVolum} m³ pentru categoria ${tipTransport}.`,
         evidence: {
           volume: aviz.volume,
-          transportType: categorie,
-          threshold: prag,
-          q1, q3, iqr,
-          sampleSize: grup.length,
+          transportType: tipTransport,
+          threshold: pragVolum,
+          q1: quartilaInferioara,
+          q3: quartilaSuperioara,
+          iqr: intervalInterquartil,
+          sampleSize: numarVolume,
         },
       });
     }
