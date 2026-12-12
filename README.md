@@ -8,6 +8,7 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volum
 
 ```text
 .
+├── benchmarks/backend.js
 ├── docs/backend-contract.md
 ├── js/backend/
 │   ├── duplicates.js
@@ -20,6 +21,7 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volum
 │   ├── duplicates.test.js
 │   ├── engine.test.js
 │   ├── frequency.test.js
+│   ├── integration.test.js
 │   ├── module.test.js
 │   ├── night.test.js
 │   ├── risk.test.js
@@ -27,71 +29,63 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volum
 └── package.json
 ```
 
-## Algoritmi implementați
+## Module Backend
 
-Am implementat patru reguli independente de ML. Acestea păstrează avizele și configurația intacte. Fiecare regulă ignoră înregistrările cărora le lipsesc datele valide necesare și întoarce o listă de anomalii cu explicații și valori justificative (`evidence`). [Contractul intern](docs/backend-contract.md) conține exemple fictive. Urmează să stabilim corespondența cu datele din API.
+În estimările de timp, n este numărul de avize primite de fiecare modul.
 
-### Coduri de aviz repetate
+### `duplicates.js`
 
-În `detecteazaDuplicate(avize)` grupăm avizele din toate zilele selectate într-un `Map`. Cheia este codul exact (`permitId`), iar valoarea este lista înregistrărilor cu acel cod. Astfel evităm să comparăm fiecare aviz cu toate celelalte.
+- Semnalează toate aparițiile unui cod repetat, inclusiv în zile diferite.
+- Grupează avizele după `permitId` într-un `Map` și numără vehiculele și operatorii distincți cu două colecții `Set`.
+- Timp mediu O(n).
 
-Pentru fiecare cod cu cel puțin două apariții folosim două colecții `Set` ca să numărăm vehiculele și operatorii distincți. Ignorăm identificatorii lipsă sau invalizi la numărare. Generăm câte o anomalie `DUPLICATE` pentru fiecare înregistrare, inclusiv prima, cu numărul de apariții și cele două totaluri. Semnalăm codul chiar dacă vehiculul și operatorul sunt aceiași. Diferențele de scriere ale codului pot ascunde duplicate.
+### `volume.js`
 
-Pentru n avize, timpul mediu este O(n), iar memoria auxiliară este O(n).
+- Caută volume neobișnuit de mari pentru fiecare tip de transport.
+- Grupează avizele într-un `Map` și sortează separat volumele fiecărui grup.
+- Implicit, semnalează volumele peste Q3 + 1,5 × IQR. Omite grupurile cu mai puțin de 20 de avize valide sau cu IQR zero.
+- Timp O(n log n).
 
-### Volume neobișnuit de mari
+### `frequency.js`
 
-În `detecteazaVolume(avize, configuratie)` grupăm avizele într-un `Map` după `transportType`, astfel încât fiecare tip de transport să aibă propriul prag. Acceptăm volume finite, inclusiv zero, și excludem valorile negative. Analizăm categoriile cu cel puțin `esantionMinim` avize valide (implicit 20, valoare provizorie).
+- Semnalează implicit cel puțin 3 coduri distincte în 10 minute pentru același vehicul.
+- Grupează avizele după vehicul într-un `Map` și le sortează cronologic.
+- Deplasează o fereastră de timp și ține evidența aparițiilor fiecărui cod într-un al doilea `Map`.
+- Timp O(n log n).
 
-Copiem volumele fiecărei categorii într-o listă și le sortăm crescător. Quartila inferioară (Q1) și cea superioară (Q3) delimitează jumătatea centrală a valorilor. Le calculăm la 25% și 75% din distanța dintre primul și ultimul indice. Dacă poziția cade între doi indici, folosim interpolarea liniară. De exemplu, la poziția 2,25 pornim de la volumul de la indicele 2 și adăugăm un sfert din diferența până la următorul volum.
+### `night.js`
 
-```text
-IQR = Q3 − Q1
-prag = Q3 + multiplicatorIQR × IQR
-```
+- Semnalează implicit vehiculele cu cel puțin 3 coduri distincte între 22:00 și 06:00, ora României.
+- Grupează avizele după vehicul și noapte într-un `Map`. Avizele de după miezul nopții, până la 06:00 exclusiv, aparțin serii precedente.
+- Numără codurile distincte din fiecare grup cu un `Set`.
+- Timp mediu O(n).
 
-IQR măsoară cât de răspândite sunt valorile din mijlocul listei. Am ales această metodă pentru ca valorile extreme să influențeze mai puțin pragul. Folosim implicit un multiplicator de 1,5. Generăm o anomalie `VOLUME` doar dacă volumul depășește strict pragul.
+### `engine.js`
 
-Când IQR este zero, omitem categoria pentru a evita alertele la creșteri mici. Putem rata astfel și valori extreme. Pragul depinde de avizele selectate și de vehiculele din categorie. O depășire merită verificată, dar nu stabilește o limită legală sau fizică și nu dovedește o încălcare.
+- Aplică cele patru reguli tuturor zilelor selectate împreună.
+- Grupează anomaliile după `recordId` într-un `Map` și le numără pe tipuri.
+- Returnează anomaliile, avizele suspecte în ordinea inițială și statisticile.
+- Timp O(n log n), inclusiv sortările din detectoare.
 
-Sortarea determină timpul total de O(n log n). Memoria auxiliară este O(n).
+### `risk.js`
 
-### Avize emise la intervale scurte
+- Calculează scorul fiecărui aviz suspect și stabilește nivelul de risc.
+- Folosește un `Set` ca să adune ponderea fiecărui tip de anomalie o singură dată. Limitează scorul la 100.
+- Sortează o listă nouă descrescător după scor. La egalitate păstrează ordinea inițială.
+- Timp O(n log n) pentru avizele suspecte.
 
-În `detecteazaFrecventa(avize, configuratie)` grupăm avizele după vehicul și le sortăm cronologic. Implicit, semnalăm cel puțin 3 coduri distincte în cel mult 10 minute. Putem schimba ambele praguri prin `minimAvize` și `intervalMinute`.
+## Teste și performanță
 
-Deplasăm capetele ferestrei cu doi indici. Adăugăm fiecare aviz nou și eliminăm avizele prea vechi. Un `Map` ține evidența aparițiilor fiecărui cod. Când atingem pragul, generăm câte o anomalie `FREQUENCY` pentru toate înregistrările din fereastră încă nesemnalate, inclusiv duplicatele. Reținem unde am rămas ca să nu reparcurgem porțiunile comune. Sortarea determină timpul total de O(n log n), iar memoria auxiliară este O(n).
+Am rulat `npm test` din rădăcina proiectului. **53/53 de teste au trecut**, inclusiv testul de integrare.
 
-### Activitate nocturnă
+Am măsurat analiza și sortarea după risc pe date sintetice cu `node benchmarks/backend.js`. Mediana a trei rulări în Node.js 18.19.1, fără generarea datelor, a fost de **156 ms** pentru 25.000 de avize, **527 ms** pentru 100.000 și **3,62 s** pentru 570.000. Urmează validarea pe date reale și testarea în browser.
 
-În `detecteazaActivitateNocturna(avize, configuratie)` folosim ora României. Includem avizele de la 22:00 până la 06:00, fără ora 06:00. Cele emise după miezul nopții, înainte de 06:00, aparțin serii precedente.
+## Plan de lucru
 
-Grupăm avizele într-un `Map` după vehicul și data serii. Un `Set` numără codurile distincte din fiecare grup. De la 3 coduri în sus, fiecare înregistrare din grup primește o singură anomalie `NIGHT`. Putem schimba `oraInceput`, `oraSfarsit` și `minimAvize`. Fără sortare, timpul mediu și memoria auxiliară sunt O(n).
-
-### Motorul de analiză (II.7)
-
-`analizeazaAvize(avize, configuratie = {})` aplică cele patru reguli tuturor zilelor selectate împreună. Returnează lista anomaliilor, avizele suspecte în ordinea inițială și statisticile pe tip de anomalie. Gruparea după `recordId` păstrează separat înregistrările cu același cod de aviz. [Contractul motorului](docs/backend-contract.md#motorul-de-analiză) descrie configurația și rezultatul.
-
-### Scorul de risc (II.8)
-
-`calculeazaRisc(avizeSuspecte)` ordonează avizele după prioritatea verificării, de la scorul cel mai mare la cel mai mic. Ponderile sunt provizorii și configurabile. Fiecare tip contribuie o singură dată pe înregistrare, cu 40 de puncte pentru `DUPLICATE`, 35 pentru `FREQUENCY`, 30 pentru `VOLUME` și 15 pentru `NIGHT`.
-
-Scorul este limitat la 100 și nu reprezintă o probabilitate de fraudă. [Contractul scorului](docs/backend-contract.md#scorul-de-risc) descrie nivelurile și contribuțiile pe tip.
-
-## Testare
-
-Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile, motorul de analiză, scorul de risc și cele patru reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
-
-După refactorizare, pentru 25.000 și 100.000 de avize, am măsurat 7,45 ms și 31,37 ms la duplicate, respectiv 3,74 ms și 22,87 ms la volume. Timpii sunt medianele a 30 de rulări locale după 6 rulări de încălzire, fără generarea datelor. Am alternat ordinea celor două versiuni la fiecare comparație.
-
-Am folosit date sintetice cu două înregistrări pe cod pentru duplicate, respectiv cinci categorii și câte un volum extrem la fiecare 101 avize pentru volume. Nu am măsurat performanța pe date reale.
-
-## Ce urmează
-
-- **I.6** — Explorarea API-ului.
-- **II.9–II.10** — Istoricul, statisticile și testarea backendului.
-- **III** — Integrarea datelor, a modelului ML și a interfeței, explicarea separată a contribuțiilor la scorul hibrid, optimizare și teste finale.
-- **IV** — Reunirea ramurilor, publicarea pe GitHub Pages, documentația tehnică, pregătirea întrebărilor juriului și demonstrația finală.
+- **I.6** — Explorarea API-ului și normalizarea datelor.
+- **II — Finalizată.** Cele patru reguli, motorul de analiză, scorul de risc și testele.
+- **III** — Integrarea datelor, istoricului, modelului ML și interfeței. Explicarea contribuțiilor la scorul hibrid, optimizare și teste finale.
+- **IV** — Reunirea ramurilor, publicarea pe GitHub Pages, documentația și pregătirea demonstrației pentru juriu.
 
 Licență [MIT](LICENSE) · Copyright (c) 2026 Andrei Vintila
 
