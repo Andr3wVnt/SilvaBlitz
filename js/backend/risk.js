@@ -1,4 +1,4 @@
-const ponderiImplicite = { DUPLICATE: 40, FREQUENCY: 35, VOLUME: 30, NIGHT: 15 };
+const ponderiImplicite = { DUPLICATE: 40, FREQUENCY: 35, VOLUME: 30, NIGHT: 15, ML: 20 };
 
 export function calculeazaRisc(avizeSuspecte, configuratie = {}) {
   const ponderi = { ...ponderiImplicite, ...configuratie };
@@ -15,7 +15,7 @@ export function calculeazaRisc(avizeSuspecte, configuratie = {}) {
     const punctePeTip = {};
     let scor = 0;
     for (const { type: tip } of anomalii) {
-      if (tipuri.has(tip)) continue;
+      if (!Object.hasOwn(ponderiImplicite, tip) || tipuri.has(tip)) continue;
       tipuri.add(tip);
       punctePeTip[tip] = ponderi[tip];
       scor += ponderi[tip];

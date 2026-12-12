@@ -220,6 +220,7 @@ export class IsolationForest {
 
             return {
                 index: row.index,
+                recordId: row.recordId,
                 cod: row.cod,
                 zi: row.zi,
                 mlScore: Number(mlScore.toFixed(4)),

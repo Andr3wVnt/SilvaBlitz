@@ -34,7 +34,7 @@ Toate câmpurile sunt obligatorii.
 | --- | --- | --- |
 | `recordId` | string | Identificatorul înregistrării semnalate. |
 | `permitId` | string | Codul avizului din aceeași înregistrare. |
-| `type` | string | Unul dintre cele patru coduri din tabelul de mai jos. |
+| `type` | string | Unul dintre cele patru coduri din tabel sau `ML` în analiza combinată. |
 | `explanation` | string | Motivul semnalării, formulat în română. |
 | `evidence` | obiect JSON | Date verificabile care susțin explicația, inclusiv valorile observate și, dacă se aplică, criteriul configurat. |
 
@@ -77,11 +77,19 @@ Lista `anomalii` reunește rezultatele în ordinea DUPLICATE, VOLUME, FREQUENCY,
 
 `totalInregistrari` este lungimea intrării, `totalSuspecte` este lungimea listei de avize suspecte, iar `totalAnomalii` este lungimea listei complete de anomalii. Fiecare contor din `anomaliiPeTip` numără semnalările de acel tip, inclusiv fiecare apariție a unui cod repetat. Pentru intrare goală ambele liste sunt goale și toate contoarele sunt zero.
 
+## Analiza combinată
+
+În `js/integration.js`, apelăm `await runAnalysis(sortByTime(exporturi.flatMap(normalizeDay)), configuratie)`. Opțiunile `volume`, `frecventa` și `noapte` rămân cele ale motorului. `ml` configurează Isolation Forest, iar `ponderi` stabilește punctajele.
+
+Rezultatul păstrează `avize` în forma normalizată. Listele `anomalii`, `avizeSuspecte` și `clasamentRisc` includ și semnalările exclusiv ML. Gruparea folosește doar `recordId`. În grupuri și în clasament, `aviz` este înregistrarea normalizată originală. Pentru tipul `ML`, `evidence` păstrează scorul modelului (`mlScore`), gravitatea (`mlGravitate`), pragul (`threshold`) și explicațiile (`motive`), separat de scorul final.
+
+În `statistici`, `anomaliiPeTip` include și `ML`. Contoarele `totalBackend`, `totalML`, `ambele`, `doarBackend` și `doarML` numără înregistrări distincte. Dacă ML eșuează, lista `avertismente` explică eroarea, iar statisticile și clasamentul includ doar rezultatele regulilor.
+
 ## Scorul de risc
 
 `js/backend/risk.js` exportă `calculeazaRisc(avizeSuspecte, configuratie = {})`. Funcția primește lista motorului de analiză și întoarce o listă nouă de obiecte `{ aviz, anomalii, scor, nivelRisc, punctePeTip }`, în ordine descrescătoare după scor. La egalitate păstrează ordinea inițială. Păstrează referințele la aviz și la lista completă de anomalii, inclusiv explicațiile și dovezile. Nu modifică intrările.
 
-Ponderile implicite sunt provizorii. Putem înlocui individual valorile din `{ DUPLICATE: 40, FREQUENCY: 35, VOLUME: 30, NIGHT: 15 }`. Fiecare pondere trebuie să fie un număr finit și nenegativ, altfel funcția aruncă `RangeError`.
+Ponderile implicite sunt provizorii. Putem înlocui individual valorile din `{ DUPLICATE: 40, FREQUENCY: 35, VOLUME: 30, NIGHT: 15, ML: 20 }`. Fiecare pondere trebuie să fie un număr finit și nenegativ, altfel funcția aruncă `RangeError`.
 
 ```js
 const { avizeSuspecte } = analizeazaAvize(avize);
@@ -97,7 +105,7 @@ const rezultate = calculeazaRisc(avizeSuspecte, { NIGHT: 10 });
 | De la 40 până sub 70 | MEDIUM |
 | De la 70 la 100 inclusiv | HIGH |
 
-Limităm suma la 100. Scorul ajută la prioritizarea verificărilor și nu reprezintă o probabilitate de fraudă.
+Tipurile necunoscute nu primesc puncte. Limităm suma la 100. Scorul ajută la prioritizarea verificărilor și nu reprezintă o probabilitate de fraudă.
 
 ## Configurație și dovezi pentru `VOLUME`
 
@@ -179,5 +187,3 @@ const anomalii = [
     evidence: { occurrenceCount: 2, distinctVehicleCount: 1, distinctOperatorCount: 1 } }
 ];
 ```
-
-Rămân de stabilit maparea sursei și generarea identificatorilor interni.

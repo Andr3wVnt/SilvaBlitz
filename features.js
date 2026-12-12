@@ -217,6 +217,7 @@ export function extractFeatures(
 
         return {
             index: idx,
+            recordId: a.recordId,
             cod: a.cod,
             zi: a.zi,
             rawVector,
@@ -244,6 +245,7 @@ export function extractFeatures(
 
     const rows = rawRows.map((r) => ({
         index: r.index,
+        recordId: r.recordId,
         cod: r.cod,
         zi: r.zi,
         ctx: r.ctx,

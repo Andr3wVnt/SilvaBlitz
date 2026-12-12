@@ -21,7 +21,7 @@ SilvaBlitz este un proiect de monitorizare a transporturilor de lemn. Scopul să
 
 `analizeazaAvize()` grupează după `recordId` semnalările pentru coduri duplicate, volume atipice pe tip de transport, frecvență ridicată și activitate nocturnă. `calculeazaRisc()` punctează fiecare tip o singură dată și sortează avizele după scorul plafonat la 100. O alertă indică o prioritate de verificare și nu dovedește o încălcare.
 
-Conectarea interfeței la datele API și combinarea predicțiilor ML cu scorul regulilor sunt planificate pentru etapa următoare.
+În `js/integration.js`, `await runAnalysis(avize)` aplică regulile și Isolation Forest pe toate avizele normalizate. Reunește semnalările după `recordId`, inclusiv avizele găsite doar de model. O semnalare ML adaugă implicit 20 de puncte. Dacă analiza ML eșuează, rezultatul include un avertisment și clasamentul bazat pe reguli. Interfața folosește în continuare date demonstrative.
 
 Licență [MIT](LICENSE) · Copyright (c) 2026 Andrei Vintila
 
