@@ -2,10 +2,20 @@ function textValid(valoare) {
   return typeof valoare === 'string' && valoare.trim() !== '';
 }
 
-// Cerem un decalaj explicit pentru a nu depinde de fusul orar al calculatorului.
 function timpInMilisecunde(timestamp) {
-  const format = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
-  if (typeof timestamp !== 'string' || !format.test(timestamp)) {
+  if (typeof timestamp !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(timestamp)) {
+    return NaN;
+  }
+
+  // Cerem un fus orar explicit si respingem ora 24, pe care Date.parse o accepta.
+  const fusOrar = timestamp.match(/Z$|[+-]\d{2}:\d{2}$/);
+  if (!fusOrar || timestamp.slice(11, 13) === '24') {
+    return NaN;
+  }
+
+  // Dupa minute pot urma secundele, eventual cu fractiuni de secunda.
+  const secunde = timestamp.slice(16, fusOrar.index);
+  if (secunde !== '' && !/^:\d{2}(\.\d+)?$/.test(secunde)) {
     return NaN;
   }
 
@@ -19,7 +29,15 @@ function timpInMilisecunde(timestamp) {
 }
 
 export function detecteazaFrecventa(avize, configuratie = {}) {
-  const { minimAvize = 3, intervalMinute = 10 } = configuratie;
+  let minimAvize = configuratie.minimAvize;
+  let intervalMinute = configuratie.intervalMinute;
+  if (minimAvize === undefined) {
+    minimAvize = 3;
+  }
+  if (intervalMinute === undefined) {
+    intervalMinute = 10;
+  }
+
   if (!Number.isInteger(minimAvize) || minimAvize < 1) {
     throw new RangeError('minimAvize trebuie să fie un întreg pozitiv.');
   }
@@ -28,6 +46,7 @@ export function detecteazaFrecventa(avize, configuratie = {}) {
   }
   const intervalMaxim = intervalMinute * 60_000;
 
+  // 1. Grupam avizele valide dupa vehicul.
   const avizePeVehicul = new Map();
   for (const aviz of avize) {
     if (!aviz || !textValid(aviz.recordId) || !textValid(aviz.permitId) || !textValid(aviz.vehicleId)) {
@@ -38,68 +57,85 @@ export function detecteazaFrecventa(avize, configuratie = {}) {
       continue;
     }
 
-    if (!avizePeVehicul.has(aviz.vehicleId)) {
-      avizePeVehicul.set(aviz.vehicleId, []);
+    const codVehicul = aviz.vehicleId;
+    if (!avizePeVehicul.has(codVehicul)) {
+      avizePeVehicul.set(codVehicul, []);
     }
-    avizePeVehicul.get(aviz.vehicleId).push({ aviz, timp });
+    const avizeVehicul = avizePeVehicul.get(codVehicul);
+    avizeVehicul.push({ aviz: aviz, timp: timp });
   }
 
   const anomalii = [];
-  for (const [vehicul, grupa] of avizePeVehicul) {
-    grupa.sort((primul, alDoilea) => primul.timp - alDoilea.timp);
+  for (const codVehicul of avizePeVehicul.keys()) {
+    // 2. Sortam cronologic avizele vehiculului.
+    const avizeVehicul = avizePeVehicul.get(codVehicul);
+    avizeVehicul.sort(function (primul, alDoilea) {
+      return primul.timp - alDoilea.timp;
+    });
+
+    // 3. Cautam intervalele suspecte folosind doi indici.
     const aparitiiPeCod = new Map();
-    let stanga = 0;
-    let urmatorDeSemnalat = 0;
+    let indiceStanga = 0;
+    let indiceUrmatorNesemnalat = 0;
 
-    for (let dreapta = 0; dreapta < grupa.length; dreapta++) {
-      const ultimul = grupa[dreapta];
-      const cod = ultimul.aviz.permitId;
-      const aparitii = aparitiiPeCod.get(cod) ?? 0;
-      aparitiiPeCod.set(cod, aparitii + 1);
+    for (let indiceDreapta = 0; indiceDreapta < avizeVehicul.length; indiceDreapta++) {
+      const ultimul = avizeVehicul[indiceDreapta];
+      const timpCurent = ultimul.timp;
+      const codAviz = ultimul.aviz.permitId;
+      if (!aparitiiPeCod.has(codAviz)) {
+        aparitiiPeCod.set(codAviz, 0);
+      }
+      const aparitii = aparitiiPeCod.get(codAviz);
+      aparitiiPeCod.set(codAviz, aparitii + 1);
 
-      // Numaram impreuna toate avizele emise in acelasi moment.
-      if (grupa[dreapta + 1]?.timp === ultimul.timp) {
+      // Verificam pragul abia dupa ce am inclus toate avizele emise simultan.
+      const indiceUrmator = indiceDreapta + 1;
+      if (indiceUrmator < avizeVehicul.length && avizeVehicul[indiceUrmator].timp === timpCurent) {
         continue;
       }
 
-      while (ultimul.timp - grupa[stanga].timp > intervalMaxim) {
-        const codExpirat = grupa[stanga].aviz.permitId;
-        const ramase = aparitiiPeCod.get(codExpirat) - 1;
-        if (ramase === 0) {
+      let diferentaTimp = timpCurent - avizeVehicul[indiceStanga].timp;
+      while (diferentaTimp > intervalMaxim) {
+        const codExpirat = avizeVehicul[indiceStanga].aviz.permitId;
+        const aparitiiRamase = aparitiiPeCod.get(codExpirat) - 1;
+        if (aparitiiRamase === 0) {
           aparitiiPeCod.delete(codExpirat);
         } else {
-          aparitiiPeCod.set(codExpirat, ramase);
+          aparitiiPeCod.set(codExpirat, aparitiiRamase);
         }
-        stanga++;
+        indiceStanga++;
+        diferentaTimp = timpCurent - avizeVehicul[indiceStanga].timp;
       }
 
-      const numarCoduri = aparitiiPeCod.size;
-      if (numarCoduri < minimAvize) {
+      const numarAvizeDistincte = aparitiiPeCod.size;
+      if (numarAvizeDistincte < minimAvize) {
         continue;
       }
 
-      const primul = grupa[stanga];
-      const durataMinute = (ultimul.timp - primul.timp) / 60_000;
-      const explicatie = `Pentru vehiculul ${vehicul}, numărul de coduri distincte de aviz în cel mult ${intervalMinute} minute este ${numarCoduri}.`;
+      // 4. Generam anomalii doar pentru avizele inca nesemnalate din interval.
+      if (indiceUrmatorNesemnalat < indiceStanga) {
+        indiceUrmatorNesemnalat = indiceStanga;
+      }
+      const primul = avizeVehicul[indiceStanga];
+      const durataMinute = diferentaTimp / 60_000;
+      const explicatie = `Pentru vehiculul ${codVehicul}, numărul de coduri distincte de aviz în cel mult ${intervalMinute} minute este ${numarAvizeDistincte}.`;
 
-      // Sarim peste avizele deja semnalate si peste cele iesite din fereastra.
-      urmatorDeSemnalat = Math.max(urmatorDeSemnalat, stanga);
-      while (urmatorDeSemnalat <= dreapta) {
-        const aviz = grupa[urmatorDeSemnalat].aviz;
+      while (indiceUrmatorNesemnalat <= indiceDreapta) {
+        const aviz = avizeVehicul[indiceUrmatorNesemnalat].aviz;
         anomalii.push({
           recordId: aviz.recordId,
           permitId: aviz.permitId,
           type: 'FREQUENCY',
           explanation: explicatie,
           evidence: {
-            vehicleId: vehicul,
-            permitCount: numarCoduri,
+            vehicleId: codVehicul,
+            permitCount: numarAvizeDistincte,
             intervalMinutes: durataMinute,
             windowStart: primul.aviz.timestamp,
             windowEnd: ultimul.aviz.timestamp,
           },
         });
-        urmatorDeSemnalat++;
+        indiceUrmatorNesemnalat++;
       }
     }
   }
