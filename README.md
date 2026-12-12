@@ -18,6 +18,7 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volum
 │   └── risk.js
 ├── tests/backend/
 │   ├── duplicates.test.js
+│   ├── engine.test.js
 │   ├── frequency.test.js
 │   ├── module.test.js
 │   ├── night.test.js
@@ -27,7 +28,7 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volum
 
 ## Algoritmi implementați
 
-Până la faza II.6 am implementat patru reguli independente de ML. Acestea păstrează avizele și configurația intacte. Fiecare regulă ignoră înregistrările cărora le lipsesc datele valide necesare și întoarce o listă de anomalii cu explicații și valori justificative (`evidence`). [Contractul intern](docs/backend-contract.md) conține exemple fictive. Urmează să stabilim corespondența cu datele din API.
+Am implementat patru reguli independente de ML. Acestea păstrează avizele și configurația intacte. Fiecare regulă ignoră înregistrările cărora le lipsesc datele valide necesare și întoarce o listă de anomalii cu explicații și valori justificative (`evidence`). [Contractul intern](docs/backend-contract.md) conține exemple fictive. Urmează să stabilim corespondența cu datele din API.
 
 ### Coduri de aviz repetate
 
@@ -66,9 +67,13 @@ Deplasăm capetele ferestrei cu doi indici. Adăugăm fiecare aviz nou și elimi
 
 Grupăm avizele într-un `Map` după vehicul și data serii. Un `Set` numără codurile distincte din fiecare grup. De la 3 coduri în sus, fiecare înregistrare din grup primește o singură anomalie `NIGHT`. Putem schimba `oraInceput`, `oraSfarsit` și `minimAvize`. Fără sortare, timpul mediu și memoria auxiliară sunt O(n).
 
+### Motorul de analiză (II.7)
+
+`analizeazaAvize(avize, configuratie = {})` aplică cele patru reguli tuturor zilelor selectate împreună. Returnează lista anomaliilor, avizele suspecte în ordinea inițială și statisticile pe tip de anomalie. Gruparea după `recordId` păstrează separat înregistrările cu același cod de aviz. [Contractul motorului](docs/backend-contract.md#motorul-de-analiză) descrie configurația și rezultatul.
+
 ## Testare
 
-Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile și cele patru reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
+Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile, motorul de analiză și cele patru reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
 
 După refactorizare, pentru 25.000 și 100.000 de avize, am măsurat 7,45 ms și 31,37 ms la duplicate, respectiv 3,74 ms și 22,87 ms la volume. Timpii sunt medianele a 30 de rulări locale după 6 rulări de încălzire, fără generarea datelor. Am alternat ordinea celor două versiuni la fiecare comparație.
 
@@ -77,7 +82,7 @@ Am folosit date sintetice cu două înregistrări pe cod pentru duplicate, respe
 ## Ce urmează
 
 - **I.6** — Explorarea API-ului.
-- **II.7–II.10** — Coordonarea regulilor, calculul și explicarea riscului, istoricul, statisticile și testarea backendului.
+- **II.8–II.10** — Calculul și explicarea riscului, istoricul, statisticile și testarea backendului.
 - **III** — Integrarea datelor, a modelului ML și a interfeței, explicarea separată a contribuțiilor la scorul hibrid, optimizare și teste finale.
 - **IV** — Reunirea ramurilor, publicarea pe GitHub Pages, documentația tehnică, pregătirea întrebărilor juriului și demonstrația finală.
 

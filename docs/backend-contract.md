@@ -44,6 +44,31 @@ Toate câmpurile sunt obligatorii.
 - Pentru date incomplete, detectorul omite doar înregistrările cărora le lipsește o valoare necesară verificării sau rezultatului. Valorile absente, `null`, textele goale și valorile invalide nu se înlocuiesc cu zero. Zero numeric nu înseamnă valoare lipsă. Câmpurile opționale pot lipsi.
 - Detectoarele nu modifică ordinea, conținutul sau obiectele interne ale intrărilor, inclusiv configurația. Funcționează independent de modelul ML.
 
+## Motorul de analiză
+
+`js/backend/engine.js` exportă `analizeazaAvize(avize, configuratie = {})`. Apelăm funcția o singură dată cu toate zilele selectate. Fiecare aviz normalizat trebuie să aibă un `recordId` unic în selecție. Codul `permitId` se poate repeta.
+
+Motorul transmite `configuratie.volume`, `configuratie.frecventa` și `configuratie.noapte` detectoarelor respective. Fiecare folosește valorile implicite pentru parametrii omiși. Detectorul de duplicate nu are parametri de configurare. Erorile de configurare se propagă la apelant.
+
+Structura rezultatului, în notație de tipuri TypeScript, este următoarea.
+
+```ts
+{
+  anomalii: Anomalie[],
+  avizeSuspecte: { aviz: Aviz, anomalii: Anomalie[] }[],
+  statistici: {
+    totalInregistrari: number,
+    totalSuspecte: number,
+    totalAnomalii: number,
+    anomaliiPeTip: { DUPLICATE: number, VOLUME: number, FREQUENCY: number, NIGHT: number }
+  }
+}
+```
+
+Lista `anomalii` reunește rezultatele în ordinea DUPLICATE, VOLUME, FREQUENCY, NIGHT. Motorul folosește intern un `Map` cu cheia `recordId`. În `avizeSuspecte`, fiecare înregistrare semnalată apare o singură dată, în ordinea intrării. Grupul păstrează referința la avizul original și la aceleași obiecte Anomalie din lista completă, inclusiv `explanation` și `evidence`.
+
+`totalInregistrari` este lungimea intrării, `totalSuspecte` este lungimea listei de avize suspecte, iar `totalAnomalii` este lungimea listei complete de anomalii. Fiecare contor din `anomaliiPeTip` numără semnalările de acel tip, inclusiv fiecare apariție a unui cod repetat. Pentru intrare goală ambele liste sunt goale și toate contoarele sunt zero.
+
 ## Configurație și dovezi pentru `VOLUME`
 
 `detecteazaVolume(avize, { multiplicatorIQR: 1.5, esantionMinim: 20 })` ilustrează valorile implicite. Multiplicatorul trebuie să fie finit și nenegativ, iar minimul provizoriu de observații valide pe categorie trebuie să fie un întreg pozitiv. O valoare invalidă produce `RangeError`.
