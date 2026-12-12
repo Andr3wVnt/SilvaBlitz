@@ -13,6 +13,9 @@ export class ApiError extends Error {
 }
 
 function mesajHttp(status) {
+    if (status === 400) {
+        return "Ziua cerută nu există în date.";
+    }
     if (status === 401 || status === 403)
         return "Cheia API lipsește sau nu este validă.";
     if (status === 404) return "Datele cerute nu există.";
@@ -66,7 +69,7 @@ export function loadDay(zi) {
         const p = getJson("/avize/export", { zi }).then((raw) =>
             sortByTime(normalizeDay(raw)),
         );
-        p.catch(() => dayCache.delete(zi)); // o eroare nu rămâne în cache
+        p.catch(() => dayCache.delete(zi));
         dayCache.set(zi, p);
     }
     return dayCache.get(zi);
@@ -79,7 +82,7 @@ export async function loadDays(zile, onStatus = () => {}) {
     }
     onStatus({
         status: "loading",
-        message: `Se încarcă ${zile.length} zile...`,
+        message: `Se încarcă ${zile.length === 1 ? "o zi" : zile.length + " zile"}...`,
     });
     try {
         const pe = await Promise.all(zile.map(loadDay));
@@ -102,7 +105,6 @@ export async function loadDays(zile, onStatus = () => {}) {
     }
 }
 
-// Forma răspunsului nu e verificată încă: întoarce JSON-ul brut.
 export function loadVehicleHistory(id) {
     return getJson(`/vehicule/${encodeURIComponent(id)}/avize`);
 }
