@@ -44,15 +44,17 @@ export function createChartsController({ onSelectMeans } = {}) {
               {
                 label: 'Volum (m³)',
                 data: hourlyVolume.map((v) => Number(v.toFixed(1))),
-                backgroundColor: 'rgba(20, 83, 45, 0.78)',
+                backgroundColor: 'rgba(34, 197, 94, 0.72)',
+                borderColor: '#4ade80',
+                borderWidth: 1,
                 yAxisID: 'y'
               },
               {
                 label: 'Număr avize',
                 data: hourlyCounts,
                 type: 'line',
-                borderColor: '#b91c1c',
-                backgroundColor: '#b91c1c',
+                borderColor: '#f87171',
+                backgroundColor: '#f87171',
                 tension: 0.25,
                 yAxisID: 'y1'
               }
@@ -61,13 +63,28 @@ export function createChartsController({ onSelectMeans } = {}) {
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#d1dbd5' }
+              }
+            },
             scales: {
-              y: { beginAtZero: true, title: { display: true, text: 'm³' } },
+              x: {
+                ticks: { color: '#9aa79f' },
+                grid: { color: 'rgba(255, 255, 255, 0.05)' }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: '#9aa79f' },
+                grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                title: { display: true, text: 'm³', color: '#cbd5cf' }
+              },
               y1: {
                 beginAtZero: true,
                 position: 'right',
+                ticks: { color: '#9aa79f' },
                 grid: { drawOnChartArea: false },
-                title: { display: true, text: 'Avize' }
+                title: { display: true, text: 'Avize', color: '#cbd5cf' }
               }
             }
           }
@@ -86,13 +103,20 @@ export function createChartsController({ onSelectMeans } = {}) {
             datasets: [
               {
                 data: values,
-                backgroundColor: ['#0d381e', '#166534', '#22c55e', '#86efac', '#bbf7d0']
+                backgroundColor: ['#15803d', '#22c55e', '#4ade80', '#86efac', '#bbf7d0'],
+                borderColor: '#16201a',
+                borderWidth: 2
               }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#d1dbd5' }
+              }
+            },
             onClick: (_event, elements) => {
               if (!elements.length || typeof onSelectMeans !== 'function') return;
               const clickedLabel = labels[elements[0].index];

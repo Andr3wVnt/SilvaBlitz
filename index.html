@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SilvaBlitz — Detectarea avizelor suspecte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="./css/style.css" />
   <link
     rel="stylesheet"
@@ -13,6 +19,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#top" data-jump="intro">
+      <span class="brand-dot"></span>
       <span class="brand-mark">SILVABLITZ</span>
     </a>
 
@@ -38,13 +45,13 @@
             limbaj clar și punem la dispoziție istoricul zilei pentru vehicule și operatori.
           </p>
           <div class="hero-cta-row">
-            <button class="btn-light" data-jump="alerts" type="button">Deschide avizele suspecte</button>
-            <button class="btn-ghost-light" data-jump="dashboard" type="button">Vezi privire de ansamblu</button>
+            <button class="btn-primary" data-jump="alerts" type="button">Deschide avizele suspecte</button>
+            <button class="btn-ghost" data-jump="dashboard" type="button">Vezi privire de ansamblu</button>
           </div>
         </div>
       </div>
 
-      <!-- Secțiune split stânga-dreapta pe fundal alb -->
+      <!-- Secțiune split stânga-dreapta -->
       <div class="split-section">
         <div class="split-inner">
           <div class="split-text">
@@ -90,8 +97,8 @@
         </div>
       </div>
 
-      <!-- Bandă gri cu 3 carduri conturate -->
-      <div class="grey-band">
+      <!-- Bandă întunecată cu 3 carduri conturate -->
+      <div class="dark-band">
         <div class="band-container">
           <p class="section-tag">CE VERIFICĂM ÎN DATE</p>
           <h2 class="band-title">Semnale-cheie urmărite în fluxul de avize.</h2>
@@ -136,7 +143,7 @@
               direct la analiză.
             </p>
             <div class="hero-cta-row">
-              <button class="btn-light" data-jump="alerts" type="button">Analizează avizele</button>
+              <button class="btn-primary" data-jump="alerts" type="button">Analizează avizele</button>
             </div>
           </div>
 
@@ -147,8 +154,8 @@
                 Alege ziua și modul de lucru, apoi deschide statisticile sau lista de alerte.
               </p>
               <div class="control-actions">
-                <button class="btn-light" data-jump="dashboard" type="button">Dashboard &amp; Grafice</button>
-                <button class="btn-ghost-light" data-jump="map-section" type="button">Harta României</button>
+                <button class="btn-primary" data-jump="dashboard" type="button">Dashboard &amp; Grafice</button>
+                <button class="btn-ghost" data-jump="map-section" type="button">Harta României</button>
               </div>
             </div>
           </div>
@@ -213,7 +220,7 @@
             </select>
           </label>
 
-          <button id="reload-btn" class="btn-dark" type="button">Actualizează</button>
+          <button id="reload-btn" class="btn-primary" type="button">Actualizează</button>
         </section>
 
         <div id="global-status" class="status-banner hidden" role="status" aria-live="polite"></div>
@@ -363,7 +370,7 @@
                 <span id="detail-badge" class="severity-badge high">Risc ridicat</span>
                 <h3 id="detail-title">Detalii aviz</h3>
               </div>
-              <button id="close-detail-btn" class="btn-outline" type="button">Închide</button>
+              <button id="close-detail-btn" class="btn-ghost" type="button">Închide</button>
             </div>
 
             <p id="detail-explanation" class="explanation-box"></p>
