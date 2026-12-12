@@ -18,6 +18,14 @@ Propunere pentru datele normalizate și rezultatele detectoarelor. Câmpurile nu
 
 Normalizarea trebuie să asigure identificatori `recordId` formați din șiruri nevide și unici înainte de analiză. Se păstrează toate înregistrările, inclusiv cele identice în rest. Pentru gruparea după `permitId`, un `Map` poate asocia fiecărui cod o listă de înregistrări. Un `Set` poate verifica unicitatea identificatorilor interni.
 
+## De la export la Backend
+
+Pentru exporturile zilnice, folosiți `sortByTime(exporturi.flatMap(normalizeDay)).map(toBackendAviz)` înainte de `analizeazaAvize()`. Primele două funcții sunt în `preprocessing.js`, iar adaptorul în `js/integration.js`. Identificatorul `zi:rand` se formează înainte de sortare. Lipsa uneia dintre componente sau repetarea identificatorului în zi ori în selecție produce o eroare. Codurile de aviz repetate se păstrează.
+
+Documentația disponibilă nu confirmă fusul sursei. Presupunem că `data_emitere` în format `YYYY-MM-DDTHH:mm:ss` reprezintă ora locală în `Europe/Bucharest`. Păstrăm textul original și ora locală pentru ML. Verificăm offsetul cu `Intl`, iar `ts` este `Date.parse(timestamp)` în milisecunde. Respingem orele inexistente primăvara. Pentru ora repetată toamna alegem prima apariție (+03:00), deoarece exportul nu distinge cele două instante.
+
+Adaptorul copiază valorile fără conversii. Identificatorii lipsă și volumele invalide rămân ca în export, iar fiecare detector aplică propriile validări.
+
 ## Anomalie
 
 Toate câmpurile sunt obligatorii.

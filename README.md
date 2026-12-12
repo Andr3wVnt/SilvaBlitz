@@ -12,8 +12,9 @@ SilvaBlitz este un proiect de monitorizare a transporturilor de lemn. Scopul să
 - `js/frontend/` afișează indicatori, grafice, alerte și istoricul din selecția curentă. Interfața folosește date demonstrative. Harta prezintă România fără poziții individuale ale avizelor.
 - `js/backend/` conține cele patru detectoare, motorul de analiză și calculul riscului.
 - [Contractul Backend](docs/backend-contract.md) descrie datele de intrare, pragurile și dovezile fiecărei semnalări.
-- `tests/backend/` conține testele rulate cu `npm test`. Pentru măsurători pe date sintetice, rulați `node benchmarks/backend.js` din rădăcina proiectului.
+- `npm test` rulează testele din `tests/backend/` și `tests/integration/`. Pentru măsurători pe date sintetice, rulați `node benchmarks/backend.js` din rădăcina proiectului.
 - `api.js` și `preprocessing.js` încarcă și normalizează exporturile zilnice. Clientul citește `ZEBRAHACK_KEY` din mediul Node.js. Păstrați cheia în afara codului public.
+- `js/integration.js` adaptează avizele normalizate pentru regulile Backend. Presupunem că orele fără offset din export sunt locale în România.
 - `features.js`, `baselines.json` și `isolation_forest.js` furnizează opt caracteristici și predicții Isolation Forest. `lab/scripts/` conține scripturile Python de explorare, iar `lab/data/` conține exporturile de lucru. Verificați permisiunea de redistribuire înainte de publicare.
 
 ## Analiza avizelor
