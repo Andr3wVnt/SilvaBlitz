@@ -2,7 +2,7 @@
 
 Echipa Blitz · ZebraHack 4.0, 2026 · Tema A — Avize suspecte
 
-Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volume neobișnuit de mari și avize emise la intervale scurte pentru același vehicul. Am ales module JavaScript ca să putem rula analiza direct în browser, fără un server dedicat. Folosim Node.js și npm pentru testele locale.
+Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volume neobișnuit de mari, activitate nocturnă și avize emise la intervale scurte pentru același vehicul. Am ales module JavaScript ca să putem rula analiza direct în browser, fără un server dedicat. Folosim Node.js și npm pentru testele locale.
 
 ## Structura proiectului
 
@@ -20,13 +20,14 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volum
 │   ├── duplicates.test.js
 │   ├── frequency.test.js
 │   ├── module.test.js
+│   ├── night.test.js
 │   └── volume.test.js
 └── package.json
 ```
 
 ## Algoritmi implementați
 
-Până la faza II.5 am implementat trei reguli independente de ML. Acestea păstrează avizele și configurația intacte. Fiecare regulă ignoră înregistrările cărora le lipsesc datele valide necesare și întoarce o listă de anomalii cu explicații și valori justificative (`evidence`). [Contractul intern](docs/backend-contract.md) conține exemple fictive. Urmează să stabilim corespondența cu datele din API.
+Până la faza II.6 am implementat patru reguli independente de ML. Acestea păstrează avizele și configurația intacte. Fiecare regulă ignoră înregistrările cărora le lipsesc datele valide necesare și întoarce o listă de anomalii cu explicații și valori justificative (`evidence`). [Contractul intern](docs/backend-contract.md) conține exemple fictive. Urmează să stabilim corespondența cu datele din API.
 
 ### Coduri de aviz repetate
 
@@ -59,9 +60,15 @@ Sortarea determină timpul total de O(n log n). Memoria auxiliară este O(n).
 
 Deplasăm capetele ferestrei cu doi indici. Adăugăm fiecare aviz nou și eliminăm avizele prea vechi. Un `Map` ține evidența aparițiilor fiecărui cod. Când atingem pragul, generăm câte o anomalie `FREQUENCY` pentru toate înregistrările din fereastră încă nesemnalate, inclusiv duplicatele. Reținem unde am rămas ca să nu reparcurgem porțiunile comune. Sortarea determină timpul total de O(n log n), iar memoria auxiliară este O(n).
 
+### Activitate nocturnă
+
+În `detecteazaActivitateNocturna(avize, configuratie)` folosim ora României. Includem avizele de la 22:00 până la 06:00, fără ora 06:00. Cele emise după miezul nopții, înainte de 06:00, aparțin serii precedente.
+
+Grupăm avizele într-un `Map` după vehicul și data serii. Un `Set` numără codurile distincte din fiecare grup. De la 3 coduri în sus, fiecare înregistrare din grup primește o singură anomalie `NIGHT`. Putem schimba `oraInceput`, `oraSfarsit` și `minimAvize`. Fără sortare, timpul mediu și memoria auxiliară sunt O(n).
+
 ## Testare
 
-Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile și cele trei reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
+Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile și cele patru reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
 
 După refactorizare, pentru 25.000 și 100.000 de avize, am măsurat 7,45 ms și 31,37 ms la duplicate, respectiv 3,74 ms și 22,87 ms la volume. Timpii sunt medianele a 30 de rulări locale după 6 rulări de încălzire, fără generarea datelor. Am alternat ordinea celor două versiuni la fiecare comparație.
 
@@ -70,7 +77,7 @@ Am folosit date sintetice cu două înregistrări pe cod pentru duplicate, respe
 ## Ce urmează
 
 - **I.6** — Explorarea API-ului.
-- **II.6–II.10** — Activitatea nocturnă, coordonarea regulilor, calculul și explicarea riscului, istoricul, statisticile și testarea backendului.
+- **II.7–II.10** — Coordonarea regulilor, calculul și explicarea riscului, istoricul, statisticile și testarea backendului.
 - **III** — Integrarea datelor, a modelului ML și a interfeței, explicarea separată a contribuțiilor la scorul hibrid, optimizare și teste finale.
 - **IV** — Reunirea ramurilor, publicarea pe GitHub Pages, documentația tehnică, pregătirea întrebărilor juriului și demonstrația finală.
 

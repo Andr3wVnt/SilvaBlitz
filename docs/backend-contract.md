@@ -37,10 +37,10 @@ Toate câmpurile sunt obligatorii.
 | `detecteazaVolume(avize, configuratie)` | `VOLUME` | `volume` și `transportType`. |
 | `detecteazaDuplicate(avize)` | `DUPLICATE` | Pentru statistici se folosesc valorile valide din `vehicleId` și `operatorId`. |
 | `detecteazaFrecventa(avize, configuratie)` | `FREQUENCY` | `vehicleId` și `timestamp`. |
-| `detecteazaActivitateNocturna(avize, configuratie)` | `NIGHT` | Ora și data locală. |
+| `detecteazaActivitateNocturna(avize, configuratie)` | `NIGHT` | `vehicleId` și `timestamp`. |
 
 - `avize` este un tablou de obiecte Aviz. Fiecare funcție întoarce un tablou nou de obiecte Anomalie, câte unul pentru fiecare înregistrare semnalată de regulă. Pentru intrare goală sau fără semnalări, rezultatul este `[]`.
-- `configuratie` este un obiect cu parametrii regulii. Dacă lipsesc parametri necesari, propunem o eroare explicită de configurare. Pentru volume și frecvență, parametrii sunt opționali.
+- `configuratie` este un obiect cu parametrii regulii. Dacă lipsesc parametri necesari, propunem o eroare explicită de configurare. Pentru volume, frecvență și activitate nocturnă, parametrii sunt opționali.
 - Pentru date incomplete, detectorul omite doar înregistrările cărora le lipsește o valoare necesară verificării sau rezultatului. Valorile absente, `null`, textele goale și valorile invalide nu se înlocuiesc cu zero. Zero numeric nu înseamnă valoare lipsă. Câmpurile opționale pot lipsi.
 - Detectoarele nu modifică ordinea, conținutul sau obiectele interne ale intrărilor, inclusiv configurația. Funcționează independent de modelul ML.
 
@@ -88,6 +88,22 @@ Pentru fiecare vehicul, fereastra include ambele capete. Fiecare cod contribuie 
 | `intervalMinutes` | Durata observată în minute, fără rotunjire, cel mult `intervalMinute`. |
 | `windowStart`, `windowEnd` | Marcajele temporale originale ale primei și ultimei înregistrări din fereastră. |
 
+## Configurație și dovezi pentru `NIGHT`
+
+Valorile implicite sunt `{ oraInceput: 22, oraSfarsit: 6, minimAvize: 3 }`. Orele trebuie să fie întregi, diferite, între 0 și 23, iar `minimAvize` trebuie să fie un întreg pozitiv. O valoare invalidă produce `RangeError`.
+
+Validăm identificatorii și marcajele temporale ca la `FREQUENCY`. Convertim ora în `Europe/Bucharest`, includem începutul intervalului și excludem sfârșitul. Dacă intervalul trece peste miezul nopții, avizele de dinaintea orei de sfârșit aparțin zilei precedente.
+
+Pentru fiecare vehicul și noapte numărăm codurile distincte. La atingerea pragului semnalăm toate înregistrările grupului, inclusiv cele cu același cod, o singură dată pe `recordId`.
+
+| Câmp din `evidence` | Semnificație |
+| --- | --- |
+| `vehicleId` | Vehiculul analizat. |
+| `nightDate` | Data locală la care începe intervalul, în format AAAA-LL-ZZ. |
+| `permitCount` | Numărul de coduri distincte din grup. |
+| `startHour`, `endHour` | Orele configurate pentru începutul și sfârșitul intervalului. |
+| `minPermits` | Pragul configurat pentru numărul de coduri distincte. |
+
 ## Exemplu cu două înregistrări și un singur cod
 
 ```js
@@ -109,4 +125,4 @@ const anomalii = [
 ];
 ```
 
-Rămân de stabilit maparea sursei, generarea identificatorilor interni, parametrii regulii nocturne și structura dovezilor pentru aceasta.
+Rămân de stabilit maparea sursei și generarea identificatorilor interni.
