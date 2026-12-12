@@ -36,11 +36,11 @@ Toate câmpurile sunt obligatorii.
 | --- | --- | --- |
 | `detecteazaVolume(avize, configuratie)` | `VOLUME` | `volume` și `transportType`. |
 | `detecteazaDuplicate(avize)` | `DUPLICATE` | Pentru statistici se folosesc valorile valide din `vehicleId` și `operatorId`. |
-| `detecteazaFrecventa(avize, configuratie)` | `FREQUENCY` | Ora și data, plus identificatorul de grupare ales prin configurație. |
+| `detecteazaFrecventa(avize, configuratie)` | `FREQUENCY` | `vehicleId` și `timestamp`. |
 | `detecteazaActivitateNocturna(avize, configuratie)` | `NIGHT` | Ora și data locală. |
 
 - `avize` este un tablou de obiecte Aviz. Fiecare funcție întoarce un tablou nou de obiecte Anomalie, câte unul pentru fiecare înregistrare semnalată de regulă. Pentru intrare goală sau fără semnalări, rezultatul este `[]`.
-- `configuratie` este un obiect cu parametrii regulii. Dacă lipsesc parametri necesari, propunem o eroare explicită de configurare. Pentru volume, ambii parametri sunt opționali.
+- `configuratie` este un obiect cu parametrii regulii. Dacă lipsesc parametri necesari, propunem o eroare explicită de configurare. Pentru volume și frecvență, parametrii sunt opționali.
 - Pentru date incomplete, detectorul omite doar înregistrările cărora le lipsește o valoare necesară verificării sau rezultatului. Valorile absente, `null`, textele goale și valorile invalide nu se înlocuiesc cu zero. Zero numeric nu înseamnă valoare lipsă. Câmpurile opționale pot lipsi.
 - Detectoarele nu modifică ordinea, conținutul sau obiectele interne ale intrărilor, inclusiv configurația. Funcționează independent de modelul ML.
 
@@ -73,6 +73,21 @@ Detectorul compară exact codurile din toate zilele selectate. Omite înregistr�
 
 Toate cele trei valori sunt numere întregi. Identificatorii de vehicul și operator se validează la fel ca identificatorii avizului. O valoare invalidă se omite doar din statistica respectivă, care poate fi zero.
 
+## Configurație și dovezi pentru `FREQUENCY`
+
+În `detecteazaFrecventa(avize, { minimAvize: 3, intervalMinute: 10 })` sunt ilustrate valorile implicite. `minimAvize` este un întreg pozitiv, iar `intervalMinute` este un număr finit pozitiv. Un prag invalid produce `RangeError`.
+
+Detectorul compară exact identificatorii și omite înregistrările în care `recordId`, `permitId` sau `vehicleId` nu este un șir nevid după eliminarea spațiilor marginale. Omite datele invalide și orele fără decalaj explicit. Calculează timpul scurs folosind decalajul din fiecare marcaj ISO 8601 (inclusiv `Z` pentru UTC), indiferent de fusul orar al calculatorului sau de schimbarea zilei.
+
+Pentru fiecare vehicul, fereastra include ambele capete. Fiecare cod contribuie o singură dată la prag, dar toate aparițiile sale din fereastră sunt semnalate. Fiecare înregistrare primește o singură anomalie, cu dovezile primei ferestre care o include și atinge pragul.
+
+| Câmp din `evidence` | Semnificație |
+| --- | --- |
+| `vehicleId` | Vehiculul analizat. |
+| `permitCount` | Numărul de coduri distincte din fereastră. |
+| `intervalMinutes` | Durata observată în minute, fără rotunjire, cel mult `intervalMinute`. |
+| `windowStart`, `windowEnd` | Marcajele temporale originale ale primei și ultimei înregistrări din fereastră. |
+
 ## Exemplu cu două înregistrări și un singur cod
 
 ```js
@@ -94,4 +109,4 @@ const anomalii = [
 ];
 ```
 
-Rămân de stabilit maparea sursei, generarea identificatorilor interni, parametrii celorlalte reguli și structura dovezilor pentru acestea.
+Rămân de stabilit maparea sursei, generarea identificatorilor interni, parametrii regulii nocturne și structura dovezilor pentru aceasta.

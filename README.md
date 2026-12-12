@@ -2,7 +2,7 @@
 
 Echipa Blitz · ZebraHack 4.0, 2026 · Tema A — Avize suspecte
 
-Analizăm avizele de transport al lemnului pentru a găsi coduri repetate și volume neobișnuit de mari. Am ales module JavaScript ca să putem rula analiza direct în browser, fără un server dedicat. Folosim Node.js și npm pentru testele locale.
+Analizăm avizele de transport al lemnului pentru a găsi coduri repetate, volume neobișnuit de mari și avize emise la intervale scurte pentru același vehicul. Am ales module JavaScript ca să putem rula analiza direct în browser, fără un server dedicat. Folosim Node.js și npm pentru testele locale.
 
 ## Structura proiectului
 
@@ -18,6 +18,7 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate și vo
 │   └── risk.js
 ├── tests/backend/
 │   ├── duplicates.test.js
+│   ├── frequency.test.js
 │   ├── module.test.js
 │   └── volume.test.js
 └── package.json
@@ -25,7 +26,7 @@ Analizăm avizele de transport al lemnului pentru a găsi coduri repetate și vo
 
 ## Algoritmi implementați
 
-Până la faza II.4 am implementat două reguli independente de ML. Ambele păstrează avizele și configurația intacte. Fiecare regulă ignoră înregistrările cărora le lipsesc datele valide necesare și întoarce o listă de anomalii cu explicații și valori justificative (`evidence`). [Contractul intern](docs/backend-contract.md) conține exemple fictive. Urmează să stabilim corespondența cu datele din API.
+Până la faza II.5 am implementat trei reguli independente de ML. Acestea păstrează avizele și configurația intacte. Fiecare regulă ignoră înregistrările cărora le lipsesc datele valide necesare și întoarce o listă de anomalii cu explicații și valori justificative (`evidence`). [Contractul intern](docs/backend-contract.md) conține exemple fictive. Urmează să stabilim corespondența cu datele din API.
 
 ### Coduri de aviz repetate
 
@@ -52,9 +53,15 @@ Când IQR este zero, omitem categoria pentru a evita alertele la creșteri mici.
 
 Sortarea determină timpul total de O(n log n). Memoria auxiliară este O(n).
 
+### Avize emise la intervale scurte
+
+În `detecteazaFrecventa(avize, configuratie)` grupăm avizele după vehicul și le sortăm cronologic. Implicit, semnalăm cel puțin 3 coduri distincte în cel mult 10 minute. Putem schimba ambele praguri prin `minimAvize` și `intervalMinute`.
+
+Deplasăm capetele ferestrei cu doi indici. Adăugăm fiecare aviz nou și eliminăm avizele prea vechi. Un `Map` ține evidența aparițiilor fiecărui cod. Când atingem pragul, generăm câte o anomalie `FREQUENCY` pentru toate înregistrările din fereastră încă nesemnalate, inclusiv duplicatele. Reținem unde am rămas ca să nu reparcurgem porțiunile comune. Sortarea determină timpul total de O(n log n), iar memoria auxiliară este O(n).
+
 ## Testare
 
-Din rădăcina proiectului rulăm `npm test`. Pe Node.js v18.19.1 au trecut toate cele 27 de teste (9 pentru duplicate, 12 pentru volume și 6 pentru importuri).
+Din rădăcina proiectului rulăm `npm test`. Testele acoperă importurile și cele trei reguli, inclusiv ferestrele suprapuse, limitele de timp și trecerea peste miezul nopții.
 
 După refactorizare, pentru 25.000 și 100.000 de avize, am măsurat 7,45 ms și 31,37 ms la duplicate, respectiv 3,74 ms și 22,87 ms la volume. Timpii sunt medianele a 30 de rulări locale după 6 rulări de încălzire, fără generarea datelor. Am alternat ordinea celor două versiuni la fiecare comparație.
 
@@ -63,7 +70,7 @@ Am folosit date sintetice cu două înregistrări pe cod pentru duplicate, respe
 ## Ce urmează
 
 - **I.6** — Explorarea API-ului.
-- **II.5–II.10** — Frecvența transporturilor, activitatea nocturnă, coordonarea regulilor, calculul și explicarea riscului, istoricul, statisticile și testarea backendului.
+- **II.6–II.10** — Activitatea nocturnă, coordonarea regulilor, calculul și explicarea riscului, istoricul, statisticile și testarea backendului.
 - **III** — Integrarea datelor, a modelului ML și a interfeței, explicarea separată a contribuțiilor la scorul hibrid, optimizare și teste finale.
 - **IV** — Reunirea ramurilor, publicarea pe GitHub Pages, documentația tehnică, pregătirea întrebărilor juriului și demonstrația finală.
 
