@@ -32,7 +32,7 @@ export function createMapController() {
       if (!noteEl) return;
       if (!records.length) {
         noteEl.textContent =
-          'Nu există date încărcate pentru ziua selectată. Harta este centrată pe România.';
+          'Nu există date încărcate pentru perioada selectată. Harta este centrată pe România.';
         return;
       }
       noteEl.textContent =

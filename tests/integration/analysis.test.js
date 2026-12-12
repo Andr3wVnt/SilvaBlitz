@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runAnalysis } from "../../js/integration.js";
+import { runAnalysis, toFrontendRecords } from "../../js/integration.js";
 import { calculeazaRisc } from "../../js/backend/risk.js";
 import { analyzeAvizeML } from "../../isolation_forest.js";
 
@@ -86,4 +86,43 @@ test("dacă modelul nu se poate antrena, regulile rămân active", async () => {
     assert.equal(rezultat.statistici.totalML, 0);
     assert.equal(rezultat.statistici.doarBackend, 2);
     assert.deepEqual(rezultat.clasamentRisc.map(r => r.scor), [40, 40]);
+});
+
+test("adaptorul păstrează ordinea, datele și predicțiile inclusiv pentru avize normale", async () => {
+    const avize = dateTest();
+    const result = await runAnalysis(avize, { ml });
+    result.predictiiML.reverse();
+    const records = toFrontendRecords(result);
+    assert.deepEqual(records.map(r => r.recordId), avize.map(a => a.recordId));
+    const normal = records[3];
+    assert.equal(normal.aviz_id, avize[3].cod);
+    assert.equal(normal.vehicul_id, avize[3].vehicul);
+    assert.equal(normal.volum_mc, avize[3].volum);
+    assert.equal(normal.score, 0);
+    assert.equal(normal.riskLevel, "NONE");
+    assert.deepEqual(normal.anomalies, []);
+    const prediction = result.predictiiML.find(p => p.recordId === normal.recordId);
+    assert.equal(normal.mlScore, prediction.mlScore);
+    assert.equal(normal.mlGravitate, prediction.mlGravitate);
+});
+
+test("adaptorul distinge coduri identice, păstrează dovezile și include alertele exclusiv ML", async () => {
+    const result = await runAnalysis(dateTest(), { ml, ponderi: { ML: 80 } });
+    const [first, both, onlyML] = toFrontendRecords(result);
+    assert.equal(first.aviz_id, both.aviz_id);
+    assert.deepEqual(first.anomalyTypes, ["duplicate"]);
+    assert.deepEqual(both.anomalyTypes, ["duplicate", "ml"]);
+    assert.deepEqual(both.anomalies, result.clasamentRisc[0].anomalii);
+    assert.equal(both.score, 100);
+    assert.equal(both.riskLevel, "HIGH");
+    assert.deepEqual(onlyML.anomalyTypes, ["ml"]);
+    assert.equal(onlyML.score, 80);
+});
+
+test("adaptorul acceptă selecția goală și indisponibilitatea ML", async () => {
+    assert.deepEqual(toFrontendRecords(await runAnalysis([])), []);
+    const [first] = toFrontendRecords(await runAnalysis(dateTest(), { ml: { nEstimators: 0 } }));
+    assert.equal(first.mlScore, null);
+    assert.equal(first.mlGravitate, null);
+    assert.equal(first.riskLevel, "MEDIUM");
 });

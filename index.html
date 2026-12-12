@@ -42,7 +42,7 @@
           <h1 class="hero-headline">AVIZE SUSPECTE.<br />CLARITATE ÎN TEREN.</h1>
           <p class="hero-sub">
             Detectăm rapid transporturile atipice de material lemnos, explicăm fiecare semnal în
-            limbaj clar și punem la dispoziție istoricul zilei pentru vehicule și operatori.
+            limbaj clar și punem la dispoziție istoricul perioadei pentru vehicule și operatori.
           </p>
           <div class="hero-cta-row">
             <button class="btn-primary" data-jump="alerts" type="button">Deschide avizele suspecte</button>
@@ -82,7 +82,7 @@
                 <span class="step-code">03</span>
                 <div>
                   <strong>ISTORIC</strong>
-                  <span>Verifică succesiunea avizelor din aceeași zi pentru vehicul sau operator.</span>
+                  <span>Verifică succesiunea avizelor din perioada selectată pentru vehicul sau operator.</span>
                 </div>
               </div>
             </div>
@@ -91,7 +91,7 @@
           <div class="split-visual visual-telemetry">
             <div class="visual-caption">
               <span>MODUL ANALIZĂ ZILNICĂ</span>
-              <strong>26 ZILE · ORĂ LOCALĂ RO</strong>
+              <strong>SELECȚIE MULTIPLĂ · ORĂ LOCALĂ RO</strong>
             </div>
           </div>
         </div>
@@ -105,7 +105,7 @@
 
           <div class="cards-grid-3">
             <article class="bordered-card">
-              <h3>Volum vs. capacitate</h3>
+              <h3>Volum statistic atipic</h3>
               <p>
                 Cantități declarate (<code>m³</code>) care depășesc plaja normală pentru mijlocul
                 de transport (auto, atelaj, feroviar, naval, tehnologic).
@@ -116,7 +116,7 @@
               <h3>Frecvență &amp; dubluri</h3>
               <p>
                 Același vehicul (<code>VEH-…</code>) pe mai multe avize în câteva minute sau
-                coduri de aviz (<code>AV-…</code>) repetate suspect în aceeași zi.
+                coduri de aviz (<code>AV-…</code>) repetate suspect în perioada selectată.
               </p>
             </article>
 
@@ -151,7 +151,7 @@
             <div class="control-box">
               <p class="control-title">Selectare rapidă set de date</p>
               <p class="control-sub">
-                Alege ziua și modul de lucru, apoi deschide statisticile sau lista de alerte.
+                Alege perioada și modul de lucru, apoi deschide statisticile sau lista de alerte.
               </p>
               <div class="control-actions">
                 <button class="btn-primary" data-jump="dashboard" type="button">Dashboard &amp; Grafice</button>
@@ -190,8 +190,8 @@
               <h3>Cum verific istoricul unui vehicul sau operator?</h3>
               <p>
                 În tab-ul <strong>Avize suspecte</strong>, apasă pe orice rând pentru a deschide
-                panoul de detalii și comută între <strong>Istoric vehicul în zi</strong> și
-                <strong>Istoric operator în zi</strong>.
+                panoul de detalii și comută între <strong>Istoric vehicul în perioada selectată</strong> și
+                <strong>Istoric operator în perioada selectată</strong>.
               </p>
             </div>
           </div>
@@ -204,19 +204,17 @@
       <div class="workspace-inner">
         <section class="toolbar" aria-label="Selectare set de date">
           <label class="field">
-            <span>Zi analizată</span>
-            <select id="day-filter">
-              <option value="2026-05-06">2026-05-06 (Date demonstrative)</option>
-              <option value="2026-05-13">2026-05-13 (Date demonstrative)</option>
-            </select>
+            <span>Zile analizate (Ctrl / ⌘ pentru selecție multiplă)</span>
+            <select id="day-filter" multiple size="3"></select>
           </label>
 
           <label class="field">
             <span>Mod date</span>
             <select id="data-mode">
-              <option value="demo">Date demonstrative (local)</option>
-              <option value="empty">Simulare: fără date</option>
-              <option value="error">Simulare: eroare încărcare</option>
+              <option value="local">Exporturi locale</option>
+              <option value="demo">Demo — date demonstrative</option>
+              <option value="empty">Demo — simulare: fără date</option>
+              <option value="error">Demo — simulare: eroare încărcare</option>
             </select>
           </label>
 
@@ -231,7 +229,7 @@
             <div>
               <p class="section-tag">01 · PRIVIRE DE ANSAMBLU</p>
               <h2>Indicatori și repartiția transporturilor</h2>
-              <p class="muted">Sumar pentru ziua selectată, defalcat pe ore și mijloace de transport.</p>
+              <p class="muted">Sumar pentru perioada selectată, defalcat pe ore și mijloace de transport.</p>
             </div>
           </div>
 
@@ -296,9 +294,10 @@
             <div id="anomaly-chips" class="chips-row" role="group" aria-label="Filtrare rapidă după tip">
               <button class="chip-btn active" type="button" data-type="all">Toate semnalele</button>
               <button class="chip-btn" type="button" data-type="frequency">Frecvență</button>
-              <button class="chip-btn" type="button" data-type="volume">Volum</button>
+              <button class="chip-btn" type="button" data-type="volume">Volum statistic atipic</button>
               <button class="chip-btn" type="button" data-type="duplicate">Dubluri</button>
               <button class="chip-btn" type="button" data-type="night">Noapte</button>
+              <button class="chip-btn" type="button" data-type="ml">ML</button>
             </div>
             <div class="chips-meta">
               <span id="alerts-counter" class="muted">Afișate: 0 din 0 alerte</span>
@@ -312,9 +311,10 @@
               <select id="filter-type">
                 <option value="all">Toate tipurile</option>
                 <option value="frequency">Frecvență imposibilă (vehicul)</option>
-                <option value="volume">Volum peste capacitate</option>
+                <option value="volume">Volum statistic atipic</option>
                 <option value="duplicate">Cod aviz duplicat</option>
                 <option value="night">Serie emisă noaptea</option>
+                <option value="ml">ML (Isolation Forest)</option>
               </select>
             </label>
 
@@ -364,6 +364,8 @@
 
           <div id="grouped-container" class="grouped-list hidden"></div>
 
+          <button type="button" id="more-alerts" class="btn-ghost hidden">Afișează mai multe</button>
+
           <aside id="detail-panel" class="detail-panel hidden" aria-live="polite">
             <div class="detail-head">
               <div>
@@ -373,16 +375,16 @@
               <button id="close-detail-btn" class="btn-ghost" type="button">Închide</button>
             </div>
 
-            <p id="detail-explanation" class="explanation-box"></p>
+            <div id="detail-explanation" class="explanation-box"></div>
 
             <div id="detail-meta" class="meta-grid"></div>
 
             <div class="history-tabs">
               <button id="tab-veh-history" class="toggle-btn active" type="button">
-                Istoric vehicul în zi
+                Istoric vehicul în perioada selectată
               </button>
               <button id="tab-op-history" class="toggle-btn" type="button">
-                Istoric operator în zi
+                Istoric operator în perioada selectată
               </button>
             </div>
 

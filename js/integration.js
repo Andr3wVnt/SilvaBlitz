@@ -61,6 +61,7 @@ export async function runAnalysis(avize, configuratie = {}) {
     const totalML = rezultatML?.stats.anomalies ?? 0;
     return {
         avize,
+        predictiiML: rezultatML?.predictions ?? [],
         anomalii,
         avizeSuspecte,
         clasamentRisc: calculeazaRisc(avizeSuspecte, configuratie.ponderi),
@@ -77,4 +78,30 @@ export async function runAnalysis(avize, configuratie = {}) {
         },
         avertismente,
     };
+}
+
+export function toFrontendRecords({ avize, clasamentRisc, predictiiML }) {
+    const risc = new Map(clasamentRisc.map(r => [r.aviz.recordId, r]));
+    const predictii = new Map(predictiiML.map(p => [p.recordId, p]));
+
+    return avize.map(aviz => {
+        const rezultat = risc.get(aviz.recordId);
+        const ml = predictii.get(aviz.recordId);
+        const anomalies = rezultat?.anomalii ?? [];
+        return {
+            ...aviz,
+            aviz_id: aviz.cod,
+            vehicul_id: aviz.vehicul,
+            operator_id: aviz.operator,
+            provenienta_id: aviz.provenienta,
+            volum_mc: aviz.volum,
+            score: rezultat?.scor ?? 0,
+            riskLevel: rezultat?.nivelRisc ?? "NONE",
+            anomalies,
+            anomalyTypes: [...new Set(anomalies.map(a => a.type.toLowerCase()))],
+            explanation: anomalies.map(a => a.explanation).join(" "),
+            mlScore: ml?.mlScore ?? null,
+            mlGravitate: ml?.mlGravitate ?? null,
+        };
+    });
 }

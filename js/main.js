@@ -222,42 +222,91 @@ async function initOptionalMap() {
   }
 }
 
-async function loadData() {
-  const mode = dataMode.value;
-  const day = dayFilter.value;
+let worker;
+let requestId = 0;
 
-  setStatus('loading', `Se încarcă datele pentru ${day}...`);
-  await new Promise((r) => setTimeout(r, 150));
+function display(records) {
+  latestRecords = records;
+  dashboard.update(records);
+  charts.update(records);
+  mapController.setData(records);
+}
+
+function demoRecords(days) {
+  return days.flatMap(day => DEMO_DAYS[day].map((record, index) => ({
+    ...record,
+    recordId: `demo:${day}:${index}`,
+    riskLevel: record.score >= 80 ? 'HIGH' : record.score ? 'MEDIUM' : 'NONE',
+    anomalyTypes: record.anomaly_type ? [record.anomaly_type] : [],
+    anomalies: record.anomaly_type
+      ? [{ type: record.anomaly_type, explanation: record.explanation }] : []
+  })));
+}
+
+async function localDays() {
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    throw new Error('Exporturile sunt disponibile doar pe serverul local.');
+  }
+  const response = await fetch('./lab/data/');
+  if (!response.ok) throw new Error('Directorul lab/data/ nu este disponibil.');
+  const listing = await response.text();
+  const dates = listing.matchAll(/href=["'](?:[^"']*\/)?(\d{4}-\d{2}-\d{2})\.json["']/gi);
+  return [...new Set(Array.from(dates, match => match[1]))].sort();
+}
+
+async function loadData(refreshDays = false) {
+  const id = ++requestId;
+  worker?.terminate();
+  const mode = dataMode.value;
+  setStatus('loading', 'Se încarcă datele…');
+  display([]);
+
+  function fail(message) {
+    if (id !== requestId) return;
+    worker?.terminate();
+    setStatus('error', message);
+  }
 
   try {
-    if (mode === 'error') {
-      throw new Error('Conexiunea către sursa de date a eșuat (simulare eroare).');
+    if (refreshDays || !dayFilter.options.length) {
+      dayFilter.replaceChildren();
+      const available = mode === 'local' ? await localDays() : Object.keys(DEMO_DAYS);
+      if (id !== requestId) return;
+      available.forEach((day, i) => dayFilter.add(new Option(day, day, false, i === 0)));
+    }
+    const days = Array.from(dayFilter.selectedOptions, option => option.value);
+    if (!days.length) {
+      setStatus('empty', dayFilter.length ? 'Selectați cel puțin o zi.' : 'Nu există exporturi în lab/data/. Verificați listarea directorului.');
+      return;
+    }
+    if (mode === 'error') throw new Error('Simulare demo — eroare la încărcare.');
+    if (mode === 'empty') return setStatus('empty', 'Simulare demo — fără avize.');
+    if (mode === 'demo') {
+      display(demoRecords(days));
+      return setStatus('ready', 'Demo — date și scoruri demonstrative.');
     }
 
-    const records = mode === 'empty' ? [] : DEMO_DAYS[day] || [];
-    latestRecords = records;
-
-    dashboard.update(records);
-    charts.update(records);
-    mapController.setData(records);
-
-    if (!records.length) {
-      setStatus('empty', `Nu există avize disponibile pentru ${day}.`);
-    } else {
-      setStatus('', '');
-    }
-  } catch (err) {
-    latestRecords = [];
-    dashboard.update([]);
-    charts.update([]);
-    mapController.setData([]);
-    setStatus('error', `A apărut o eroare: ${err.message}`);
+    worker = new Worker(new URL('./analysis-worker.js', import.meta.url), { type: 'module' });
+    worker.onerror = () => fail('Analiza locală nu a putut fi executată.');
+    worker.onmessage = ({ data }) => {
+      if (id !== requestId) return;
+      if (data.error) return fail(data.error);
+      if (data.analyzing) return setStatus('loading', 'Se analizează împreună zilele selectate…');
+      worker.terminate();
+      display(data.records);
+      if (!data.records.length) return setStatus('empty', 'Nu există avize pentru selecția curentă.');
+      const { totalBackend, totalML, doarML } = data.stats;
+      setStatus('ready', `Analiză finalizată · Reguli: ${totalBackend} · ML: ${totalML} · Exclusiv ML: ${doarML} ${data.warnings.join(' ')}`);
+    };
+    worker.postMessage(days);
+  } catch (error) {
+    fail(error.message);
   }
 }
 
-reloadBtn.addEventListener('click', loadData);
-dayFilter.addEventListener('change', loadData);
-dataMode.addEventListener('change', loadData);
+reloadBtn.addEventListener('click', () => loadData());
+dayFilter.addEventListener('change', () => loadData());
+dataMode.addEventListener('change', () => loadData(true));
 
 initOptionalMap();
 loadData();

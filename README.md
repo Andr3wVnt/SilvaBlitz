@@ -9,7 +9,7 @@ SilvaBlitz este un proiect de monitorizare a transporturilor de lemn. Scopul să
 ## Structura proiectului
 
 - `index.html`, `css/style.css` și `js/main.js` formează interfața. Deschideți pagina printr-un server HTTP static pornit din rădăcina proiectului.
-- `js/frontend/` afișează indicatori, grafice, alerte și istoricul din selecția curentă. Interfața folosește date demonstrative. Harta prezintă România fără poziții individuale ale avizelor.
+- `js/frontend/` afișează indicatori, grafice, alerte și istoricul din selecția curentă. Harta prezintă România fără poziții individuale ale avizelor.
 - `js/backend/` conține cele patru detectoare, motorul de analiză și calculul riscului.
 - [Contractul Backend](docs/backend-contract.md) descrie datele de intrare, pragurile și dovezile fiecărei semnalări.
 - `npm test` rulează testele din `tests/backend/` și `tests/integration/`. Pentru măsurători pe date sintetice, rulați `node benchmarks/backend.js` din rădăcina proiectului.
@@ -21,7 +21,9 @@ SilvaBlitz este un proiect de monitorizare a transporturilor de lemn. Scopul să
 
 `analizeazaAvize()` grupează după `recordId` semnalările pentru coduri duplicate, volume atipice pe tip de transport, frecvență ridicată și activitate nocturnă. `calculeazaRisc()` punctează fiecare tip o singură dată și sortează avizele după scorul plafonat la 100. O alertă indică o prioritate de verificare și nu dovedește o încălcare.
 
-În `js/integration.js`, `await runAnalysis(avize)` aplică regulile și Isolation Forest pe toate avizele normalizate. Reunește semnalările după `recordId`, inclusiv avizele găsite doar de model. O semnalare ML adaugă implicit 20 de puncte. Dacă analiza ML eșuează, rezultatul include un avertisment și clasamentul bazat pe reguli. Interfața folosește în continuare date demonstrative.
+În `js/integration.js`, `await runAnalysis(avize)` aplică regulile și Isolation Forest pe toate avizele normalizate. Reunește semnalările după `recordId`, inclusiv avizele găsite doar de model. O semnalare ML adaugă implicit 20 de puncte. Dacă analiza ML eșuează, rezultatul include un avertisment și clasamentul bazat pe reguli. `toFrontendRecords()` păstrează toate avizele pentru indicatori și istoric.
+
+Pentru testare locală, rulați `python3 -m http.server 8765 --bind 127.0.0.1` din rădăcina proiectului și deschideți [aplicația](http://127.0.0.1:8765/). Lista zilelor provine din listarea HTTP a directorului `lab/data/`. Prima zi este preselectată. Folosiți Ctrl sau ⌘ pentru mai multe zile. `js/analysis-worker.js` normalizează exporturile, sortează avizele cronologic și analizează selecția împreună pentru a găsi și duplicate între zile. Modul Demo folosește separat exemple fictive. Interfața nu apelează API-ul live. Nu publicați exporturile locale.
 
 Licență [MIT](LICENSE) · Copyright (c) 2026 Andrei Vintila
 

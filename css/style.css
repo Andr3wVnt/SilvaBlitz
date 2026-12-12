@@ -609,7 +609,7 @@ select:focus {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -924,4 +924,23 @@ select:focus {
   .map-box {
     height: 360px;
   }
+}
+.status-banner.ready {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.detail-panel,
+.group-items {
+  overflow-wrap: anywhere;
+}
+
+.explanation-box pre {
+  white-space: pre-wrap;
+  max-height: 15rem;
+  overflow: auto;
+}
+
+.field {
+  max-width: 100%;
 }
