@@ -34,15 +34,32 @@ Toate câmpurile sunt obligatorii.
 
 | Funcție | Tip rezultat în fiecare anomalie | Date necesare pe lângă identificatorii avizului |
 | --- | --- | --- |
-| `detecteazaVolume(avize, configuratie)` | `VOLUME` | Volumul și eventualele câmpuri cerute de regulă. |
+| `detecteazaVolume(avize, configuratie)` | `VOLUME` | `volume` și `transportType`. |
 | `detecteazaDuplicate(avize)` | `DUPLICATE` | Pentru statistici se folosesc valorile valide din `vehicleId` și `operatorId`. |
 | `detecteazaFrecventa(avize, configuratie)` | `FREQUENCY` | Ora și data, plus identificatorul de grupare ales prin configurație. |
 | `detecteazaActivitateNocturna(avize, configuratie)` | `NIGHT` | Ora și data locală. |
 
 - `avize` este un tablou de obiecte Aviz. Fiecare funcție întoarce un tablou nou de obiecte Anomalie, câte unul pentru fiecare înregistrare semnalată de regulă. Pentru intrare goală sau fără semnalări, rezultatul este `[]`.
-- `configuratie` este un obiect cu parametrii regulii. Dacă lipsesc parametri necesari, propunem o eroare explicită de configurare. Nu presupunem praguri implicite.
+- `configuratie` este un obiect cu parametrii regulii. Dacă lipsesc parametri necesari, propunem o eroare explicită de configurare. Pentru volume, ambii parametri sunt opționali.
 - Pentru date incomplete, detectorul omite doar înregistrările cărora le lipsește o valoare necesară verificării sau rezultatului. Valorile absente, `null`, textele goale și valorile invalide nu se înlocuiesc cu zero. Zero numeric nu înseamnă valoare lipsă. Câmpurile opționale pot lipsi.
 - Detectoarele nu modifică ordinea, conținutul sau obiectele interne ale intrărilor, inclusiv configurația. Funcționează independent de modelul ML.
+
+## Configurație și dovezi pentru `VOLUME`
+
+`detecteazaVolume(avize, { multiplicatorIQR: 1.5, esantionMinim: 20 })` ilustrează valorile implicite. Multiplicatorul trebuie să fie finit și nenegativ, iar minimul provizoriu de observații valide pe categorie trebuie să fie un întreg pozitiv. O valoare invalidă produce `RangeError`.
+
+Detectorul cere șiruri nevide după eliminarea spațiilor marginale pentru `recordId`, `permitId` și `transportType`. Păstrează valorile originale și grupează după categoria exactă. Acceptă numai volume numerice finite și nenegative. Omite categoriile sub minim sau cu IQR zero, pentru a evita semnalarea variațiilor minore când quartilele coincid.
+
+| Câmp din `evidence` | Semnificație |
+| --- | --- |
+| `volume` | Volumul observat în m³, strict mai mare decât pragul. |
+| `transportType` | Categoria analizată. |
+| `threshold` | Prag statistic în m³, calculat ca `q3 + multiplicatorIQR * iqr`. |
+| `q1`, `q3` | Quartile în m³, interpolate liniar la pozițiile `(n - 1) * p` în seria ordonată de la indicele zero, pentru p = 0,25 și 0,75. |
+| `iqr` | Diferența `q3 - q1` în m³. |
+| `sampleSize` | Numărul n de avize valide din categorie, inclusiv avizul analizat. |
+
+Pragul descrie eșantionul selectat și nu stabilește capacitatea fizică sau limita oficială de transport.
 
 ## Dovezi pentru `DUPLICATE`
 

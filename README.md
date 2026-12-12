@@ -4,7 +4,7 @@
 
 Departamentul Backend dezvoltă logica de analiză a avizelor de transport al lemnului. Aceasta va rula în browser, în JavaScript ES Modules. Node.js și npm servesc la testarea locală. Aplicația nu necesită un server de analiză.
 
-**Stadiu** — Phase II.3 finalizată. Duplicate Detection este implementat și testat. Urmează Volume Anomaly Detection în Phase II.4.
+**Stadiu** — Faza II.4 este finalizată. Detectarea duplicatelor și a volumelor neobișnuite este implementată și testată.
 
 ## Structura actuală
 
@@ -21,19 +21,20 @@ Departamentul Backend dezvoltă logica de analiză a avizelor de transport al le
 │   └── volume.js
 ├── tests/backend/
 │   ├── duplicates.test.js
-│   └── module.test.js
+│   ├── module.test.js
+│   └── volume.test.js
 ├── package.json
 └── README.md
 ```
 
 ## Responsabilități și algoritmi
 
-Backend va normaliza datele, va aplica reguli deterministe și va furniza interfeței anomalii explicabile, scoruri, istorice și statistici. Celelalte cinci module sunt în faza de planificare.
+Backend va normaliza datele, va aplica reguli deterministe și va furniza interfeței anomalii explicabile, scoruri, istorice și statistici. Celelalte patru module sunt în faza de planificare.
 
 | Modul | Metodă | Timp țintă |
 | --- | --- | --- |
 | `duplicates.js` | Duplicate Detection (implementat) — gruparea după `permitId` într-un `Map`, cu păstrarea fiecărei înregistrări | O(n) în medie |
-| `volume.js` | Volume Detection — compararea volumului în m³ cu pragurile configurate | O(n) |
+| `volume.js` | Volume Anomaly Detection (implementat) — prag IQR pe categorie | O(n log n) |
 | `frequency.js` | Frequency Detection — grupare pe vehicul sau operator, sortare cronologică și fereastră glisantă | O(n log n), O(n) pe date deja ordonate |
 | `night.js` | Night Activity Detection — verificarea orei locale într-un interval configurabil care poate trece peste miezul nopții | O(n) |
 | `engine.js` | Anomaly Engine — coordonarea detectoarelor și colectarea rezultatelor | Suma costurilor detectoarelor + O(a) |
@@ -44,6 +45,12 @@ Estimările folosesc n avize și a anomalii, cu dovezi de dimensiune constantă.
 ### Detectarea duplicatelor
 
 `detecteazaDuplicate(avize)` grupează avizele din toate zilele selectate după codul exact. Pentru fiecare grup cu cel puțin două apariții, două structuri `Set` numără vehiculele și operatorii distincți. Funcția calculează statisticile o singură dată pe grup și emite câte o anomalie pentru fiecare `recordId`. Fiecare anomalie conține doar cele trei valori statistice în `evidence`. Parcurgerile grupurilor însumează cel mult n înregistrări pe etapă, deci timpul mediu și spațiul auxiliar sunt O(n).
+
+### Detectarea volumelor neobișnuite
+
+`detecteazaVolume(avize, configuratie)` grupează avizele valide după `transportType` într-un `Map` și sortează separat volumele fiecărei categorii cu cel puțin `esantionMinim` observații (implicit 20, provizoriu). Quartilele Q1 și Q3 se obțin prin interpolare liniară la 25% și 75%. Detectorul calculează o singură dată pe categorie pragul `Q3 + multiplicatorIQR × (Q3 − Q1)` și semnalează doar depășirile stricte. Multiplicatorul implicit este 1,5. Sortarea domină timpul de calcul, O(n log n), iar spațiul auxiliar este O(n).
+
+**Limite statistice** — Selecția avizelor și amestecul de vehicule diferite în aceeași categorie pot modifica pragul. Dacă Q1 și Q3 coincid, detectorul omite categoria pentru a evita alertele la variații minore. Astfel poate rata și valori extreme. O depășire justifică verificarea datelor, fără a stabili o limită oficială sau fizică de transport ori a demonstra o încălcare.
 
 ## Modele și interfețe
 
@@ -67,7 +74,7 @@ Fiecare detector va primi un tablou de avize și va întoarce un tablou nou, cu 
 
 - Păstrăm datele, ordinea inițială și configurația intacte.
 - Omitem o înregistrare doar pentru regulile care necesită câmpul absent sau invalid. Zero este o valoare validă.
-- Raportăm explicit parametrii obligatorii lipsă. Pragurile rămân de stabilit.
+- Raportăm explicit parametrii obligatorii lipsă. Documentăm valorile implicite ale fiecărei reguli.
 - Rulăm regulile independent de ML. La integrare, scorul hibrid va explica separat contribuțiile regulilor și ale modelului.
 
 ## Testare
@@ -78,18 +85,21 @@ Din rădăcina ramurii `backend`, rulează suita cu npm și fiecare fișier sepa
 npm test
 node tests/backend/duplicates.test.js
 node tests/backend/module.test.js
+node tests/backend/volume.test.js
 ```
 
-Pe Node.js v18.19.1, `npm test` a trecut pentru ambele fișiere în 132,28 ms. Rulările individuale au confirmat 9/9 teste de detectare și 6/6 teste de import.
+Pe Node.js v18.19.1, `npm test` a trecut pentru toate cele trei fișiere. Rulările individuale au confirmat 27/27 teste, dintre care 12 pentru volume, 9 pentru duplicate și 6 pentru importuri.
 
-Pe date sintetice cu două înregistrări per cod, detectorul a generat 25.000 de anomalii în 15,66 ms și 100.000 în 37,59 ms. Timpii sunt medianele a cinci rulări locale după o rulare de încălzire, fără generarea datelor.
+Pentru volume, pe date sintetice cu cinci categorii și câte o valoare extremă la 101 avize, analiza a durat 7,00 ms pentru 25.000 de avize și 20,44 ms pentru 100.000. Valorile sunt medianele a cinci rulări locale după o rulare de încălzire, fără generarea datelor.
+
+Pentru duplicate, pe date sintetice cu două înregistrări per cod, detectorul a generat 25.000 de anomalii în 15,66 ms și 100.000 în 37,59 ms. Timpii sunt medianele a cinci rulări locale după o rulare de încălzire, fără generarea datelor.
 
 ## Roadmap
 
 | Fază | Finalizat | De făcut |
 | --- | --- | --- |
 | I — Initialization | I.1 — Project Identity<br>I.2 — Team & Departments<br>I.3 — Repository Setup<br>I.4 — Requirements Analysis<br>I.5 — System Architecture | I.6 — API Exploration |
-| II — Backend Development | II.1 — Core Initialization<br>II.2 — Data Models & Backend Interfaces<br>II.3 — Duplicate Detection | II.4 — Volume Anomaly Detection<br>II.5 — Frequency Anomaly Detection<br>II.6 — Night Activity Detection<br>II.7 — Anomaly Engine<br>II.8 — Risk Engine & Explainability<br>II.9 — History & Statistics<br>II.10 — Backend Testing |
+| II — Backend Development | II.1 — Core Initialization<br>II.2 — Data Models & Backend Interfaces<br>II.3 — Duplicate Detection<br>II.4 — Volume Anomaly Detection | II.5 — Frequency Anomaly Detection<br>II.6 — Night Activity Detection<br>II.7 — Anomaly Engine<br>II.8 — Risk Engine & Explainability<br>II.9 — History & Statistics<br>II.10 — Backend Testing |
 | III — Integration | — | III.1 — Data Integration<br>III.2 — ML Integration<br>III.3 — Hybrid Risk Engine<br>III.4 — Frontend Integration<br>III.5 — Performance Optimization<br>III.6 — Final Testing |
 | IV — Deployment & Presentation | — | IV.1 — Git Branch Integration<br>IV.2 — GitHub Pages Deployment<br>IV.3 — Technical Documentation<br>IV.4 — Jury Q&A Preparation<br>IV.5 — Final Demonstration |
 
