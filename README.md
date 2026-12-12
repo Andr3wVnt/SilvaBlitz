@@ -76,46 +76,6 @@ node tests/backend/module.test.js
 
 Pe Node.js v18.19.1, `npm test` a raportat 1 fișier trecut și 0 eșecuri. Rularea directă a confirmat **6/6 teste de import trecute**. Aceste verificări acoperă încărcarea modulelor. Corectitudinea algoritmilor și performanța rămân de testat.
 
-## Roadmap
-
-### Phase I — Initialization
-
-- [x] I.1 — Project Identity
-- [x] I.2 — Team & Departments
-- [x] I.3 — Repository Setup
-- [x] I.4 — Requirements Analysis
-- [x] I.5 — System Architecture
-- [ ] I.6 — API Exploration
-
-### Phase II — Backend Development
-
-- [x] II.1 — Core Initialization
-- [x] II.2 — Data Models & Backend Interfaces
-- [ ] II.3 — Duplicate Detection
-- [ ] II.4 — Volume Anomaly Detection
-- [ ] II.5 — Frequency Anomaly Detection
-- [ ] II.6 — Night Activity Detection
-- [ ] II.7 — Anomaly Engine
-- [ ] II.8 — Risk Engine & Explainability
-- [ ] II.9 — History & Statistics
-- [ ] II.10 — Backend Testing
-
-### Phase III — Integration
-
-- [ ] III.1 — Data Integration
-- [ ] III.2 — ML Integration
-- [ ] III.3 — Hybrid Risk Engine
-- [ ] III.4 — Frontend Integration
-- [ ] III.5 — Performance Optimization
-- [ ] III.6 — Final Testing
-
-### Phase IV — Deployment & Presentation
-
-- [ ] IV.1 — Git Branch Integration
-- [ ] IV.2 — GitHub Pages Deployment
-- [ ] IV.3 — Technical Documentation
-- [ ] IV.4 — Jury Q&A Preparation
-- [ ] IV.5 — Final Demonstration
 
 Licență [MIT](LICENSE) · Copyright (c) 2026 Andrei Vintila
 
