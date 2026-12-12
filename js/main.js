@@ -170,19 +170,10 @@ const navButtons = document.querySelectorAll('.nav-btn');
 const sections = document.querySelectorAll('.page-section');
 
 const dashboard = createDashboardController();
-let mapController = { resize() {}, setData() {} };
-let latestRecords = [];
 
 function showSection(sectionId) {
   sections.forEach((sec) => sec.classList.toggle('active', sec.id === `section-${sectionId}`));
   navButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.section === sectionId));
-
-  if (sectionId === 'map-section') {
-    setTimeout(() => {
-      mapController.resize();
-      mapController.setData(latestRecords);
-    }, 60);
-  }
 }
 
 const charts = createChartsController({
@@ -210,26 +201,12 @@ document.querySelectorAll('[data-jump]').forEach((btn) => {
   btn.addEventListener('click', () => showSection(btn.dataset.jump));
 });
 
-async function initOptionalMap() {
-  try {
-    const mod = await import('./frontend/map.js');
-    if (typeof mod.createMapController === 'function') {
-      mapController = mod.createMapController();
-      mapController.setData(latestRecords);
-    }
-  } catch (err) {
-    console.warn('Harta nu a putut fi inițializată:', err);
-  }
-}
-
 let worker;
 let requestId = 0;
 
 function display(records) {
-  latestRecords = records;
   dashboard.update(records);
   charts.update(records);
-  mapController.setData(records);
 }
 
 function demoRecords(days) {
@@ -308,5 +285,4 @@ reloadBtn.addEventListener('click', () => loadData());
 dayFilter.addEventListener('change', () => loadData());
 dataMode.addEventListener('change', () => loadData(true));
 
-initOptionalMap();
 loadData();

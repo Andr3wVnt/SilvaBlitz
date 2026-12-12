@@ -11,10 +11,6 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./css/style.css" />
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.20.0/dist/maplibre-gl.css"
-  />
 </head>
 <body>
   <header class="topbar">
@@ -25,181 +21,35 @@
 
     <nav class="nav" aria-label="Secțiuni aplicație">
       <button class="nav-btn active" data-section="intro" type="button">Introducere</button>
-      <button class="nav-btn" data-section="dashboard" type="button">Privire de ansamblu</button>
+      <button class="nav-btn" data-section="dashboard" type="button">Dashboard</button>
       <button class="nav-btn" data-section="alerts" type="button">Avize suspecte</button>
-      <button class="nav-btn" data-section="map-section" type="button">Hartă România</button>
-      <button class="nav-cta" data-jump="alerts" type="button">Vezi alertele</button>
     </nav>
   </header>
 
   <main id="top" class="page-root">
     <!-- INTRODUCERE -->
     <section id="section-intro" class="page-section active">
-      <div class="hero-dark">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-          <p class="hero-kicker">TEMA A · ZEBRAHACK 4.0 · ANALIZĂ TRANSPORT SUMAL</p>
-          <h1 class="hero-headline">AVIZE SUSPECTE.<br />CLARITATE ÎN TEREN.</h1>
-          <p class="hero-sub">
-            Detectăm rapid transporturile atipice de material lemnos, explicăm fiecare semnal în
-            limbaj clar și punem la dispoziție istoricul perioadei pentru vehicule și operatori.
-          </p>
-          <div class="hero-cta-row">
-            <button class="btn-primary" data-jump="alerts" type="button">Deschide avizele suspecte</button>
-            <button class="btn-ghost" data-jump="dashboard" type="button">Vezi privire de ansamblu</button>
-          </div>
-        </div>
-      </div>
+      <div class="intro">
+        <p class="section-tag">ZebraHack 4.0 · 2026 · Tema A · Echipa Blitz</p>
+        <h1>SilvaBlitz</h1>
+        <p>În mii de avize de transport al lemnului, cazurile neobișnuite sunt greu de observat.
+          SilvaBlitz le ordonează după risc și explică de ce merită verificate.</p>
 
-      <!-- Secțiune split stânga-dreapta -->
-      <div class="split-section">
-        <div class="split-inner">
-          <div class="split-text">
-            <p class="section-tag">INVESTIGAȚIE RAPIDĂ</p>
-            <h2>Un punct de plecare clar pentru inspectori și jurnaliști.</h2>
-            <p>
-              Fiecare transport are un aviz în SUMAL cu volum, oră, mijloc de transport și coduri
-              pseudonimizate (<code>AV-…</code>, <code>VEH-…</code>, <code>OP-…</code>,
-              <code>APV-…</code>, <code>DEP-…</code>). SilvaBlitz scoate în față cazurile care
-              ies din tiparul normal.
-            </p>
-            <div class="numbered-steps">
-              <div class="step-row">
-                <span class="step-code">01</span>
-                <div>
-                  <strong>FILTRARE</strong>
-                  <span>Izolează rapid anomaliile după gravitate, tip, mijloc de transport sau cod.</span>
-                </div>
-              </div>
-              <div class="step-row">
-                <span class="step-code">02</span>
-                <div>
-                  <strong>EXPLICAȚIE</strong>
-                  <span>Fiecare alertă afișează motivul exact al suspiciunii, fără formule obscure.</span>
-                </div>
-              </div>
-              <div class="step-row">
-                <span class="step-code">03</span>
-                <div>
-                  <strong>ISTORIC</strong>
-                  <span>Verifică succesiunea avizelor din perioada selectată pentru vehicul sau operator.</span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <h2>Ce semnalăm?</h2>
+        <p>Cele patru reguli caută coduri de aviz duplicate, volume neobișnuite pentru tipul
+          de transport, curse prea dese ale aceluiași vehicul și transporturi nocturne.
+          Modelul Isolation Forest identifică și combinații neobișnuite ale acestor caracteristici.
+          O alertă nu dovedește o încălcare.</p>
 
-          <div class="split-visual visual-telemetry">
-            <div class="visual-caption">
-              <span>MODUL ANALIZĂ ZILNICĂ</span>
-              <strong>SELECȚIE MULTIPLĂ · ORĂ LOCALĂ RO</strong>
-            </div>
-          </div>
-        </div>
-      </div>
+        <h2>Cum verifici un aviz?</h2>
+        <p>În <strong>Dashboard</strong>, alege zilele și consultă graficele.
+          În <strong>Avize suspecte</strong>, filtrează lista și deschide un aviz pentru explicații
+          și istoricul vehiculului sau al operatorului.</p>
 
-      <!-- Bandă întunecată cu 3 carduri conturate -->
-      <div class="dark-band">
-        <div class="band-container">
-          <p class="section-tag">CE VERIFICĂM ÎN DATE</p>
-          <h2 class="band-title">Semnale-cheie urmărite în fluxul de avize.</h2>
-
-          <div class="cards-grid-3">
-            <article class="bordered-card">
-              <h3>Volum statistic atipic</h3>
-              <p>
-                Cantități declarate (<code>m³</code>) care depășesc plaja normală pentru mijlocul
-                de transport (auto, atelaj, feroviar, naval, tehnologic).
-              </p>
-            </article>
-
-            <article class="bordered-card">
-              <h3>Frecvență &amp; dubluri</h3>
-              <p>
-                Același vehicul (<code>VEH-…</code>) pe mai multe avize în câteva minute sau
-                coduri de aviz (<code>AV-…</code>) repetate suspect în perioada selectată.
-              </p>
-            </article>
-
-            <article class="bordered-card">
-              <h3>Noapte &amp; context</h3>
-              <p>
-                Serii de avize emise pe timp de noapte și urmărirea completă a istoricului
-                pentru <code>VEH-…</code> și <code>OP-…</code>.
-              </p>
-            </article>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bandă verde forestier închis în 2 coloane -->
-      <div class="forest-section">
-        <div class="forest-inner">
-          <div class="forest-left">
-            <p class="section-tag tag-light">REGULI &amp; TRANSPARENȚĂ</p>
-            <h2>Date tratate cu rigoare, fără presupuneri ascunse.</h2>
-            <p>
-              Codurile din setul de date sunt pseudonimizate, iar codurile de aviz duplicate sunt
-              tratate ca semnal de risc, nu ca identificator unic. Selectează o zi și treci
-              direct la analiză.
-            </p>
-            <div class="hero-cta-row">
-              <button class="btn-primary" data-jump="alerts" type="button">Analizează avizele</button>
-            </div>
-          </div>
-
-          <div class="forest-right">
-            <div class="control-box">
-              <p class="control-title">Selectare rapidă set de date</p>
-              <p class="control-sub">
-                Alege perioada și modul de lucru, apoi deschide statisticile sau lista de alerte.
-              </p>
-              <div class="control-actions">
-                <button class="btn-primary" data-jump="dashboard" type="button">Dashboard &amp; Grafice</button>
-                <button class="btn-ghost" data-jump="map-section" type="button">Harta României</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Listă cu linii fine -->
-      <div class="faq-band">
-        <div class="band-container narrow">
-          <p class="section-tag">CLARIFICĂRI RAPIDE</p>
-          <h2 class="band-title">Detalii de metodologie</h2>
-
-          <div class="faq-list">
-            <div class="faq-row">
-              <h3>De ce nu apar coordonate GPS exacte pe fiecare aviz?</h3>
-              <p>
-                În Tema A, avizele de transport conțin coduri pseudonimizate de proveniență
-                (<code>APV-…</code>, <code>DEP-…</code>, <code>PRV-…</code>) fără coordonate
-                GPS directe; harta rămâne centrată pe România și pregătită pentru date agregate.
-              </p>
-            </div>
-
-            <div class="faq-row">
-              <h3>Cum se tratează codurile de aviz (<code>AV-…</code>) care apar de mai multe ori?</h3>
-              <p>
-                Nu sunt suprascrise și nu sunt eliminate — apariția repetată este păstrată și
-                evidențiată ca posibil semnal de risc.
-              </p>
-            </div>
-
-            <div class="faq-row">
-              <h3>Cum verific istoricul unui vehicul sau operator?</h3>
-              <p>
-                În tab-ul <strong>Avize suspecte</strong>, apasă pe orice rând pentru a deschide
-                panoul de detalii și comută între <strong>Istoric vehicul în perioada selectată</strong> și
-                <strong>Istoric operator în perioada selectată</strong>.
-              </p>
-            </div>
-          </div>
-        </div>
+        <p class="muted">Date din SUMAL, pseudonimizate și furnizate prin API-ul ZebraHack 4.0.</p>
       </div>
     </section>
 
-    <!-- Spațiu de lucru comun pentru Dashboard, Avize suspecte și Hartă -->
     <div class="workspace-shell">
       <div class="workspace-inner">
         <section class="toolbar" aria-label="Selectare set de date">
@@ -390,21 +240,6 @@
 
             <div id="history-list" class="history-timeline"></div>
           </aside>
-        </section>
-
-        <!-- HARTĂ ROMÂNIA -->
-        <section id="section-map-section" class="page-section">
-          <div class="section-head">
-            <p class="section-tag">03 · HARTĂ ROMÂNIA</p>
-            <h2>Vizualizare geografică</h2>
-            <p id="map-status-note" class="muted">
-              Notă: În Tema A, avizele de transport au coduri pseudonimizate de proveniență
-              (<code>APV-…</code>, <code>DEP-…</code>, <code>PRV-…</code>) fără coordonate GPS
-              directe. Dacă modulul Backend/GIS furnizează puncte agregate, ele apar automat pe hartă.
-            </p>
-          </div>
-
-          <div id="map-container" class="map-box"></div>
         </section>
       </div>
     </div>
