@@ -30,12 +30,12 @@ Toate câmpurile sunt obligatorii.
 | `explanation` | string | Motivul semnalării, formulat în română. |
 | `evidence` | obiect JSON | Date verificabile care susțin explicația, inclusiv valorile observate și, dacă se aplică, criteriul configurat. |
 
-## Interfețe propuse
+## Interfețe
 
 | Funcție | Tip rezultat în fiecare anomalie | Date necesare pe lângă identificatorii avizului |
 | --- | --- | --- |
 | `detecteazaVolume(avize, configuratie)` | `VOLUME` | Volumul și eventualele câmpuri cerute de regulă. |
-| `detecteazaDuplicate(avize)` | `DUPLICATE` | Niciun câmp suplimentar pentru compararea codurilor. |
+| `detecteazaDuplicate(avize)` | `DUPLICATE` | Pentru statistici se folosesc valorile valide din `vehicleId` și `operatorId`. |
 | `detecteazaFrecventa(avize, configuratie)` | `FREQUENCY` | Ora și data, plus identificatorul de grupare ales prin configurație. |
 | `detecteazaActivitateNocturna(avize, configuratie)` | `NIGHT` | Ora și data locală. |
 
@@ -43,6 +43,18 @@ Toate câmpurile sunt obligatorii.
 - `configuratie` este un obiect cu parametrii regulii. Dacă lipsesc parametri necesari, propunem o eroare explicită de configurare. Nu presupunem praguri implicite.
 - Pentru date incomplete, detectorul omite doar înregistrările cărora le lipsește o valoare necesară verificării sau rezultatului. Valorile absente, `null`, textele goale și valorile invalide nu se înlocuiesc cu zero. Zero numeric nu înseamnă valoare lipsă. Câmpurile opționale pot lipsi.
 - Detectoarele nu modifică ordinea, conținutul sau obiectele interne ale intrărilor, inclusiv configurația. Funcționează independent de modelul ML.
+
+## Dovezi pentru `DUPLICATE`
+
+Detectorul compară exact codurile din toate zilele selectate. Omite înregistrările în care `recordId` sau `permitId` lipsește, are alt tip decât șir sau este gol după eliminarea spațiilor de la capete. Pentru fiecare cod repetat, semnalează toate aparițiile valide, inclusiv prima.
+
+| Câmp din `evidence` | Semnificație |
+| --- | --- |
+| `occurrenceCount` | Numărul de înregistrări din grup, cel puțin 2. |
+| `distinctVehicleCount` | Numărul de identificatori `vehicleId` distincți și valizi. |
+| `distinctOperatorCount` | Numărul de identificatori `operatorId` distincți și valizi. |
+
+Toate cele trei valori sunt numere întregi. Identificatorii de vehicul și operator se validează la fel ca identificatorii avizului. O valoare invalidă se omite doar din statistica respectivă, care poate fi zero.
 
 ## Exemplu cu două înregistrări și un singur cod
 
@@ -54,13 +66,15 @@ const avize = [
     timestamp: "2026-12-10T09:00:00+02:00", volume: 8.5, transportType: "exemplu" }
 ];
 
-// Rezultat posibil pentru detecteazaDuplicate(avize) dacă se semnalează întreaga grupă.
+// Rezultatul apelului detecteazaDuplicate(avize).
 const anomalii = [
   { recordId: "r1", permitId: "AV-X", type: "DUPLICATE",
-    explanation: "Codul AV-X apare și în înregistrarea r2.", evidence: { alteInregistrari: ["r2"] } },
+    explanation: "Codul AV-X apare în 2 înregistrări.",
+    evidence: { occurrenceCount: 2, distinctVehicleCount: 1, distinctOperatorCount: 1 } },
   { recordId: "r2", permitId: "AV-X", type: "DUPLICATE",
-    explanation: "Codul AV-X apare și în înregistrarea r1.", evidence: { alteInregistrari: ["r1"] } }
+    explanation: "Codul AV-X apare în 2 înregistrări.",
+    evidence: { occurrenceCount: 2, distinctVehicleCount: 1, distinctOperatorCount: 1 } }
 ];
 ```
 
-Rămân de stabilit maparea sursei, generarea identificatorilor interni, parametrii regulilor, selecția înregistrărilor semnalate pentru duplicate și structura dovezilor pentru fiecare tip.
+Rămân de stabilit maparea sursei, generarea identificatorilor interni, parametrii celorlalte reguli și structura dovezilor pentru acestea.
